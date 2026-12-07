@@ -1,0 +1,139 @@
+import size from "./core/size.js"
+import Layout from "./view/demo/Layout.js"
+import surfacePage from "./view/surface/surface.js"
+import dividerPage from "./view/divider/divider.js"
+import avatarPage from "./view/avatar/avatar.js"
+import tagPage from "./view/tag/tag.js"
+import typographyPage from "./view/typography/typography.js"
+import buttonPage from "./view/button/button.js"
+import badgePage from "./view/badge/badge.js"
+import markdownPage from "./view/markdown/markdown.js"
+import formItemPage from "./view/formItem/formItem.js"
+import inputFieldPage from "./view/inputField/inputField.js"
+import textareaPage from "./view/textarea/textarea.js"
+import inputNumberPage from "./view/inputNumber/inputNumber.js"
+import dropzonePage from "./view/dropzone/dropzone.js"
+import dateTimeInputPage from "./view/dateTimeInput/dateTimeInput.js"
+import selectPage from "./view/select/select.js"
+import checkboxPage from "./view/checkbox/checkbox.js"
+import radioPage from "./view/radio/radio.js"
+import togglePage from "./view/toggle/toggle.js"
+import sliderPage from "./view/slider/slider.js"
+import colorPickerPage from "./view/colorPicker/colorPicker.js"
+import calendarPage from "./view/calendar/calendar.js"
+import cardPage from "./view/card/card.js"
+import tabsPage from "./view/tabs/tabs.js"
+import accordionPage from "./view/accordion/accordion.js"
+import dropdownMenuPage from "./view/dropdownMenu/dropdownMenu.js"
+import tablePage from "./view/table/table.js"
+import settingsPanelPage from "./view/settingsPanel/settingsPanel.js"
+import modalPage from "./view/modal/modal.js"
+import tooltipPage from "./view/tooltip/tooltip.js"
+import alertPage from "./view/alert/alert.js"
+import toastPage from "./view/toast/toast.js"
+import progressPage from "./view/progress/progress.js"
+import skeletonPage from "./view/skeleton/skeleton.js"
+import emptyStatePage from "./view/emptyState/emptyState.js"
+
+const GROUPS = [
+  {
+    title: "基础与原子",
+    items: [
+      { key: "surface", title: "基础表面", en: "Surface", component: surfacePage },
+      { key: "divider", title: "分割线", en: "Divider", component: dividerPage },
+      { key: "typography", title: "排版标尺", en: "Typography", component: typographyPage },
+      { key: "button", title: "按钮", en: "Button", component: buttonPage }
+    ]
+  },
+  {
+    title: "表单与输入",
+    items: [
+      { key: "formItem", title: "表单项包装", en: "Form Item", component: formItemPage },
+      { key: "inputField", title: "输入框", en: "Input Field", component: inputFieldPage },
+      { key: "textarea", title: "多行文本域", en: "Textarea", component: textareaPage },
+      { key: "inputNumber", title: "数字步进", en: "Input Number", component: inputNumberPage },
+      { key: "select", title: "下拉选择", en: "Select", component: selectPage },
+      { key: "dateTimeInput", title: "日期时间", en: "DateTime Input", component: dateTimeInputPage },
+      { key: "dropzone", title: "拖拽上传", en: "Dropzone", component: dropzonePage },
+      { key: "checkbox", title: "复选框", en: "Checkbox", component: checkboxPage },
+      { key: "radio", title: "单选组", en: "Radio", component: radioPage },
+      { key: "toggle", title: "开关控件", en: "Toggle", component: togglePage },
+      { key: "slider", title: "滑动条", en: "Slider", component: sliderPage },
+      { key: "colorPicker", title: "颜色选择器", en: "Color Picker", component: colorPickerPage }
+    ]
+  },
+  {
+    title: "数据展示",
+    items: [
+      { key: "avatar", title: "正圆头像", en: "Avatar", component: avatarPage },
+      { key: "tag", title: "轻量标签", en: "Tag", component: tagPage },
+      { key: "badge", title: "徽章与状态", en: "Badge", component: badgePage },
+      { key: "table", title: "数据表格", en: "Table", component: tablePage },
+      { key: "calendar", title: "月视图日历", en: "Calendar", component: calendarPage },
+      { key: "markdown", title: "Markdown 预览", en: "Markdown", component: markdownPage }
+    ]
+  },
+  {
+    title: "容器与导航",
+    items: [
+      { key: "card", title: "卡片与窗口", en: "Card", component: cardPage },
+      { key: "tabs", title: "标签页", en: "Tabs", component: tabsPage },
+      { key: "accordion", title: "折叠面板", en: "Accordion", component: accordionPage },
+      { key: "dropdownMenu", title: "下拉菜单", en: "Dropdown", component: dropdownMenuPage },
+      { key: "settingsPanel", title: "设置面板", en: "Settings", component: settingsPanelPage }
+    ]
+  },
+  {
+    title: "浮层与反馈",
+    items: [
+      { key: "modal", title: "弹窗与抽屉", en: "Modal", component: modalPage },
+      { key: "tooltip", title: "提示气泡", en: "Tooltip", component: tooltipPage },
+      { key: "alert", title: "行内提示", en: "Alert", component: alertPage },
+      { key: "toast", title: "轻量通知", en: "Toast", component: toastPage },
+      { key: "progress", title: "进度与加载", en: "Progress", component: progressPage },
+      { key: "skeleton", title: "骨架屏占位", en: "Skeleton", component: skeletonPage },
+      { key: "emptyState", title: "空状态占位", en: "Empty State", component: emptyStatePage }
+    ]
+  }
+]
+
+const SECTIONS = GROUPS.flatMap(groupItem => groupItem.items)
+
+const rootElement = document.createElement("div")
+document.body.appendChild(rootElement)
+
+m.route.prefix = "#"
+
+const App = {
+  view: () => {
+    const activeSection = SECTIONS.find(section => "/" + section.key === m.route.get()) || SECTIONS[0]
+
+    return m(Layout,
+      {
+        groups: GROUPS,
+        activeKey: activeSection.key,
+        content: SECTIONS.map(section => m("",
+          {
+            key: section.key,
+            style: {
+              display: section.key === activeSection.key ? "block" : "none",
+              height: "100%",
+              overflowY: "auto"
+            }
+          },
+          m("",
+            {
+              style: {
+                padding: "0 " + size.getSize(2) + "rem " + size.getSize(4) + "rem 0"
+              }
+            },
+            m(section.component)
+          )
+        )),
+        onSelect: key => m.route.set("/" + key)
+      }
+    )
+  }
+}
+
+m.route(rootElement, "/surface", Object.fromEntries(SECTIONS.map(section => ["/" + section.key, App])))

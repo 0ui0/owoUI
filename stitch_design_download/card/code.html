@@ -1,0 +1,516 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card &amp; Window — 通用胶囊 UI 规范</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+(function () {
+  const THEME_KEY = 'capsule-ui-theme';
+
+  if (typeof document !== 'undefined') {
+    const saved = (() => {
+      try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+    })();
+    const root = document.documentElement;
+    if (saved === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    } else if (saved === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    }
+
+    if (!document.getElementById('capsule-theme-vars')) {
+      const style = document.createElement('style');
+      style.id = 'capsule-theme-vars';
+      style.textContent = `
+        :root {
+          --c-primary: 114 85 86;
+          --c-on-primary: 255 255 255;
+          --c-primary-container: 140 109 110;
+          --c-on-primary-container: 255 251 255;
+          --c-secondary: 106 91 91;
+          --c-on-secondary: 255 255 255;
+          --c-secondary-container: 243 222 222;
+          --c-on-secondary-container: 112 97 97;
+          --c-tertiary: 77 96 84;
+          --c-on-tertiary: 255 255 255;
+          --c-error: 144 74 74;
+          --c-on-error: 255 255 255;
+          --c-background: 255 248 245;
+          --c-on-background: 31 27 24;
+          --c-surface: 255 248 245;
+          --c-surface-container-lowest: 255 252 250;
+          --c-surface-container-low: 251 242 237;
+          --c-surface-container: 246 236 231;
+          --c-surface-container-high: 240 230 225;
+          --c-surface-container-highest: 234 225 220;
+          --c-on-surface: 31 27 24;
+          --c-on-surface-variant: 79 68 68;
+          --c-outline: 129 116 116;
+          --c-outline-variant: 211 195 195;
+          --c-icon-border: 211 195 195;
+        }
+        html.dark {
+          --c-primary: 227 189 190;
+          --c-on-primary: 66 42 43;
+          --c-primary-container: 170 136 137;
+          --c-on-primary-container: 25 7 8;
+          --c-secondary: 214 194 194;
+          --c-on-secondary: 58 45 46;
+          --c-secondary-container: 81 67 68;
+          --c-on-secondary-container: 196 177 177;
+          --c-tertiary: 182 204 189;
+          --c-on-tertiary: 34 52 42;
+          --c-error: 255 179 178;
+          --c-on-error: 87 29 31;
+          --c-background: 22 19 16;
+          --c-on-background: 194 181 173;
+          --c-surface: 22 19 16;
+          --c-surface-container-lowest: 17 13 11;
+          --c-surface-container-low: 31 27 24;
+          --c-surface-container: 35 31 28;
+          --c-surface-container-high: 46 41 38;
+          --c-surface-container-highest: 57 52 49;
+          --c-on-surface: 194 181 173;
+          --c-on-surface-variant: 156 143 135;
+          --c-outline: 133 122 115;
+          --c-outline-variant: 79 68 68;
+          --c-icon-border: 57 52 50;
+        }
+        body {
+          transition: background-color 500ms ease, color 500ms ease;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const mountToggle = () => {
+      if (!document.body || document.getElementById('capsule-master-theme-toggle')) return;
+      const wrap = document.createElement('div');
+      wrap.id = 'capsule-master-theme-toggle';
+      wrap.className = 'fixed top-lg right-lg z-50 rounded bg-dark-surface-container-high border border-dark-outline-variant shadow-[0_4px_16px_rgba(0,0,0,0.15)] px-md py-xs inline-flex items-center gap-sm';
+
+      const label = document.createElement('span');
+      label.className = 'text-label-sm font-medium text-dark-on-surface select-none';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-label', '切换浅色或深色主题');
+      btn.className = 'relative inline-flex items-center w-11 h-control-compact rounded p-hairline transition-colors duration-micro ease-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main';
+
+      const knob = document.createElement('span');
+      knob.className = 'w-6 h-6 rounded bg-white shadow-sm transition-transform duration-micro ease-micro inline-flex items-center justify-center text-black';
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-outlined text-[14px]';
+      icon.setAttribute('aria-hidden', 'true');
+      knob.appendChild(icon);
+      btn.appendChild(knob);
+
+      const syncUI = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-checked', String(isDark));
+        label.textContent = isDark ? '深色模式' : '浅色模式';
+        btn.style.backgroundColor = isDark ? '#927273' : '#D3C3C3';
+        knob.style.transform = isDark ? 'translateX(16px)' : 'translateX(0px)';
+        icon.textContent = isDark ? 'dark_mode' : 'light_mode';
+      };
+
+      btn.addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        document.documentElement.classList.toggle('light', !nextDark);
+        try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (_) {}
+        syncUI();
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
+          const isDark = e.newValue === 'dark';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.classList.toggle('light', !isDark);
+          syncUI();
+        }
+      });
+
+      wrap.appendChild(label);
+      wrap.appendChild(btn);
+      document.body.appendChild(wrap);
+      syncUI();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountToggle);
+    } else {
+      mountToggle();
+    }
+  }
+})();
+
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'main': '#927273',
+        'on-main': '#2C1B1C',
+        'red': '#A85D5D',
+        'on-red': '#FDF9F9',
+        'orange': '#D27A45',
+        'on-orange': '#3F2312',
+        'yellow': '#A17520',
+        'on-yellow': '#161106',
+        'green': '#4F825B',
+        'on-green': '#020603',
+        'cyan': '#468E91',
+        'on-cyan': '#0B1D1E',
+        'blue': '#5A6F8C',
+        'on-blue': '#EDF1F7',
+        'purple': '#6B607B',
+        'on-purple': '#E5E0EE',
+        'gray': '#857E7A',
+        'on-gray': '#191512',
+        'white': '#EDEDED',
+        'on-white': '#1C1917',
+        'black': '#1C1917',
+        'on-black': '#A8968B',
+        'light-primary': '#725556',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8C6D6E',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#6A5B5B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F3DEDE',
+        'light-on-secondary-container': '#706161',
+        'light-tertiary': '#4D6054',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#904A4A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#1F1B18',
+        'light-surface': '#FFF8F5',
+        'light-surface-container-low': '#FBF2ED',
+        'light-surface-container': '#F6ECE7',
+        'light-surface-container-high': '#F0E6E1',
+        'light-surface-container-highest': '#EAE1DC',
+        'light-on-surface': '#1F1B18',
+        'light-on-surface-variant': '#4F4444',
+        'light-outline': '#817474',
+        'light-outline-variant': '#D3C3C3',
+        'dark-primary': 'rgb(var(--c-primary) / <alpha-value>)',
+        'dark-on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
+        'dark-primary-container': 'rgb(var(--c-primary-container) / <alpha-value>)',
+        'dark-on-primary-container': 'rgb(var(--c-on-primary-container) / <alpha-value>)',
+        'dark-secondary': 'rgb(var(--c-secondary) / <alpha-value>)',
+        'dark-on-secondary': 'rgb(var(--c-on-secondary) / <alpha-value>)',
+        'dark-secondary-container': 'rgb(var(--c-secondary-container) / <alpha-value>)',
+        'dark-on-secondary-container': 'rgb(var(--c-on-secondary-container) / <alpha-value>)',
+        'dark-tertiary': 'rgb(var(--c-tertiary) / <alpha-value>)',
+        'dark-on-tertiary': 'rgb(var(--c-on-tertiary) / <alpha-value>)',
+        'dark-error': 'rgb(var(--c-error) / <alpha-value>)',
+        'dark-on-error': 'rgb(var(--c-on-error) / <alpha-value>)',
+        'dark-background': 'rgb(var(--c-background) / <alpha-value>)',
+        'dark-on-background': 'rgb(var(--c-on-background) / <alpha-value>)',
+        'dark-surface': 'rgb(var(--c-surface) / <alpha-value>)',
+        'dark-surface-container-lowest': 'rgb(var(--c-surface-container-lowest) / <alpha-value>)',
+        'dark-surface-container-low': 'rgb(var(--c-surface-container-low) / <alpha-value>)',
+        'dark-surface-container': 'rgb(var(--c-surface-container) / <alpha-value>)',
+        'dark-surface-container-high': 'rgb(var(--c-surface-container-high) / <alpha-value>)',
+        'dark-surface-container-highest': 'rgb(var(--c-surface-container-highest) / <alpha-value>)',
+        'dark-on-surface': 'rgb(var(--c-on-surface) / <alpha-value>)',
+        'dark-on-surface-variant': 'rgb(var(--c-on-surface-variant) / <alpha-value>)',
+        'dark-outline': 'rgb(var(--c-outline) / <alpha-value>)',
+        'dark-outline-variant': 'rgb(var(--c-outline-variant) / <alpha-value>)',
+        'dark-icon-border': 'rgb(var(--c-icon-border) / <alpha-value>)',
+      },
+      borderRadius: {
+        'DEFAULT': '32px',
+        'lg': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'none': '0px',
+        'hairline': '2px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'control-compact': '28px',
+        'control-default': '32px',
+        'control-lg': '40px',
+        'control-touch': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['20px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'micro': '200ms',
+        'standard': '300ms',
+        'ambient': '500ms',
+      },
+      transitionDelay: {
+        'micro': '0ms',
+        'standard': '0ms',
+        'ambient': '0ms',
+      },
+      transitionTimingFunction: {
+        'micro': 'ease',
+        'standard': 'ease',
+        'ambient': 'ease',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-xl pb-lg border-b border-dark-outline-variant">
+    <h1 class="font-headline text-headline-lg font-bold text-dark-on-surface mb-xs" data-design-text-token="headline-lg">Card &amp; Window Nesting</h1>
+    <p class="text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+      遵循“圆角套圆角用 4px，其余情况用 12px 或 16px”的嵌套规则：浮窗外框包住独立的圆角矩形标题栏与圆角矩形内容区，中间留 4px 间距。
+    </p>
+  </header>
+
+  <section class="mb-xl bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md font-semibold text-dark-on-surface mb-xs" data-design-text-token="headline-md">elevated (浮窗与响应式标题栏菜单)</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      [[圆角矩形标题栏] 4px间距 [圆角矩形内容区]] 嵌在 32px 圆角外框内。标题栏不设副标题（副标题置于正文区），而是预留菜单栏：宽窗口单行并排，窄窗口折为标题栏内第二行圆角菜单条。
+    </p>
+    <div class="flex flex-col items-start gap-lg">
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-3xl rounded bg-dark-surface-container-high border border-black/15 shadow-[0_4px_16px_rgba(0,0,0,0.15)] p-xs flex flex-col gap-xs">
+        <header class="rounded bg-main text-on-main p-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs flex-wrap">
+            <span class="inline-flex items-center justify-center rounded bg-black/15 w-control-compact h-control-compact" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]">edit_note</span>
+            </span>
+            <span class="text-label-lg font-semibold mr-xs" data-design-text-token="label-lg">编辑器</span>
+            <button type="button" aria-label="置顶窗口" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-control-compact h-control-compact border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">push_pin</span>
+            </button>
+            <button type="button" aria-label="折叠面板" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-control-compact h-control-compact border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close_fullscreen</span>
+            </button>
+            <nav aria-label="窗口菜单" class="flex items-center gap-xs ml-xs">
+              <button type="button" class="rounded bg-black/10 text-on-main px-md h-control-compact inline-flex items-center transition-colors duration-micro ease-micro hover:bg-black/20">
+                <span class="text-label-sm font-medium" data-design-text-token="label-sm">文件</span>
+              </button>
+              <button type="button" class="rounded bg-black/10 text-on-main px-md h-control-compact inline-flex items-center transition-colors duration-micro ease-micro hover:bg-black/20">
+                <span class="text-label-sm font-medium" data-design-text-token="label-sm">编辑</span>
+              </button>
+              <button type="button" class="rounded bg-black/10 text-on-main px-md h-control-compact inline-flex items-center transition-colors duration-micro ease-micro hover:bg-black/20">
+                <span class="text-label-sm font-medium" data-design-text-token="label-sm">视图</span>
+              </button>
+            </nav>
+          </div>
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" aria-label="引用" class="inline-flex items-center justify-center rounded bg-blue text-on-blue w-control-compact h-control-compact border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_quote</span>
+            </button>
+            <button type="button" aria-label="最小化" class="inline-flex items-center justify-center rounded bg-purple text-on-purple w-control-compact h-control-compact border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </button>
+            <button type="button" aria-label="关闭" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-control-compact h-control-compact border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </header>
+        <div class="rounded bg-dark-surface-container-highest p-lg flex flex-col gap-xs">
+          <p class="text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">宽窗口布局 · 菜单胶囊与标题同处一行，副标题说明置于正文区顶部</p>
+          <p class="text-body-md text-dark-on-surface" data-design-text-token="body-md">当前工作区已就绪，可直接新建项目或打开本地目录。</p>
+        </div>
+      </article>
+
+      <!-- COMPONENT: card-elevated-narrow -->
+      <article data-component-id="card-elevated-narrow" data-component-type="card" data-component-variant="elevated" class="w-full max-w-md rounded bg-dark-surface-container-high border border-black/15 shadow-[0_4px_16px_rgba(0,0,0,0.15)] p-xs flex flex-col gap-xs">
+        <header class="rounded bg-main text-on-main p-md flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center rounded bg-black/15 w-control-compact h-control-compact" aria-hidden="true">
+                <span class="material-symbols-outlined text-[16px]">edit_note</span>
+              </span>
+              <span class="text-label-lg font-semibold" data-design-text-token="label-lg">编辑器</span>
+              <button type="button" aria-label="置顶窗口" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-control-compact h-control-compact border border-dark-icon-border">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">push_pin</span>
+              </button>
+              <button type="button" aria-label="折叠面板" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-control-compact h-control-compact border border-dark-icon-border">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close_fullscreen</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" aria-label="引用" class="inline-flex items-center justify-center rounded bg-blue text-on-blue w-control-compact h-control-compact border border-dark-icon-border">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_quote</span>
+              </button>
+              <button type="button" aria-label="最小化" class="inline-flex items-center justify-center rounded bg-purple text-on-purple w-control-compact h-control-compact border border-dark-icon-border">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <button type="button" aria-label="关闭" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-control-compact h-control-compact border border-dark-icon-border">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+          <nav aria-label="窗口菜单（窄窗口）" class="rounded bg-black/10 p-xs flex items-center gap-xs">
+            <button type="button" class="rounded bg-black/10 text-on-main px-md h-control-compact inline-flex items-center transition-colors duration-micro ease-micro hover:bg-black/20">
+              <span class="text-label-sm font-medium" data-design-text-token="label-sm">文件</span>
+            </button>
+            <button type="button" class="rounded bg-black/10 text-on-main px-md h-control-compact inline-flex items-center transition-colors duration-micro ease-micro hover:bg-black/20">
+              <span class="text-label-sm font-medium" data-design-text-token="label-sm">编辑</span>
+            </button>
+            <button type="button" class="rounded bg-black/10 text-on-main px-md h-control-compact inline-flex items-center transition-colors duration-micro ease-micro hover:bg-black/20">
+              <span class="text-label-sm font-medium" data-design-text-token="label-sm">视图</span>
+            </button>
+          </nav>
+        </header>
+        <div class="rounded bg-dark-surface-container-highest p-lg flex flex-col gap-xs">
+          <p class="text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">窄窗口布局 · 标题栏内自动折出第二行圆角菜单条</p>
+          <p class="text-body-md text-dark-on-surface" data-design-text-token="body-md">支持导出配置文件或切换主题参数。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-xl bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md text-dark-on-surface mb-xs" data-design-text-token="headline-md">mini (迷你浮窗操作卡片)</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      用于快捷工具栏或选中浮层：迷你小号标题栏（32px 高）向上溢出底部外框上边 50%，底部外框保留 4px 间距包裹内容区，内容区采用 12px（p-md）转角安全边距。
+    </p>
+    <div class="flex flex-wrap items-start gap-lg">
+      <!-- COMPONENT: card-mini-vertical -->
+      <article data-component-id="card-mini-vertical" data-component-type="card" data-component-variant="mini" class="w-fit mt-lg rounded bg-dark-surface-container-high border border-main/30 shadow-[0_4px_16px_rgba(0,0,0,0.15)] px-xs pb-xs pt-0 flex flex-col gap-xs">
+        <header class="relative -mt-lg h-control-default w-full rounded bg-main text-on-main px-md flex items-center justify-between gap-sm shadow-[0_2px_8px_rgba(0,0,0,0.18)]">
+          <div class="flex items-center gap-xs">
+            <span class="text-label-sm font-semibold whitespace-nowrap" data-design-text-token="label-sm">快捷操作</span>
+            <button type="button" aria-label="置顶浮窗" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-[20px] h-[20px] border border-dark-icon-border shrink-0">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">push_pin</span>
+            </button>
+          </div>
+        </header>
+        <div class="rounded bg-dark-surface-container-highest p-md flex flex-col items-start gap-sm">
+          <button type="button" class="rounded bg-dark-surface-container-low text-dark-on-surface px-md h-control-default inline-flex items-center gap-xs transition-colors duration-micro ease-micro hover:bg-dark-secondary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span class="text-label-lg whitespace-nowrap" data-design-text-token="label-lg">新建窗口</span>
+          </button>
+          <button type="button" class="rounded bg-green text-on-green px-md h-control-default inline-flex items-center gap-xs transition-opacity duration-micro ease-micro hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+            <span class="text-label-lg whitespace-nowrap" data-design-text-token="label-lg">保存方案</span>
+          </button>
+          <button type="button" class="rounded bg-purple text-on-purple px-md h-control-default inline-flex items-center gap-xs transition-opacity duration-micro ease-micro hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+            <span class="text-label-lg whitespace-nowrap" data-design-text-token="label-lg">重置状态</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- COMPONENT: card-mini-horizontal -->
+      <article data-component-id="card-mini-horizontal" data-component-type="card" data-component-variant="mini" class="w-fit mt-lg rounded bg-dark-surface-container-high border border-main/30 shadow-[0_4px_16px_rgba(0,0,0,0.15)] px-xs pb-xs pt-0 flex flex-col gap-xs">
+        <header class="relative -mt-lg h-control-default w-full rounded bg-main text-on-main px-md flex items-center justify-between gap-md shadow-[0_2px_8px_rgba(0,0,0,0.18)]">
+          <div class="flex items-center gap-xs">
+            <span class="text-label-sm font-semibold whitespace-nowrap" data-design-text-token="label-sm">引用操作</span>
+            <button type="button" aria-label="置顶浮窗" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-[20px] h-[20px] border border-dark-icon-border shrink-0">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">push_pin</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" aria-label="确认" class="inline-flex items-center justify-center rounded bg-green text-on-green w-[20px] h-[20px] border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>
+            </button>
+            <button type="button" aria-label="关闭" class="inline-flex items-center justify-center rounded bg-gray text-on-gray w-[20px] h-[20px] border border-dark-icon-border">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </header>
+        <div class="rounded bg-dark-surface-container-highest p-md flex flex-wrap items-center gap-xs">
+          <button type="button" class="rounded bg-gray text-on-gray px-md h-control-default inline-flex items-center gap-xs transition-opacity duration-micro ease-micro hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span class="text-label-lg whitespace-nowrap" data-design-text-token="label-lg">复制</span>
+          </button>
+          <button type="button" class="rounded bg-blue text-on-blue px-md h-control-default inline-flex items-center gap-xs transition-opacity duration-micro ease-micro hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_quote</span>
+            <span class="text-label-lg whitespace-nowrap" data-design-text-token="label-lg">引用</span>
+          </button>
+          <button type="button" class="rounded bg-red text-on-red px-md h-control-default inline-flex items-center gap-xs transition-opacity duration-micro ease-micro hover:opacity-90">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+            <span class="text-label-lg whitespace-nowrap" data-design-text-token="label-lg">批注</span>
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-xl bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md text-dark-on-surface mb-xs" data-design-text-token="headline-md">action (消息与任务卡片)</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      用于信息流、操作摘要或带底部操作栏的卡片。统一采用 flex + gap 布局，避免容器叠加产生双倍外边距。
+    </p>
+    <div class="flex flex-wrap items-start gap-lg">
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-96 rounded bg-dark-surface-container-high p-lg flex flex-col gap-md shadow-[0_1px_4px_rgba(0,0,0,0.08)]">
+        <header class="flex items-center justify-between">
+          <h3 class="text-title-md text-dark-on-surface" data-design-text-token="title-md">工作区配置</h3>
+          <span class="text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">default</span>
+        </header>
+        <div>
+          <p class="text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">切换后界面主题与布局参数将立即生效，支持桌面端与移动端自适应。</p>
+        </div>
+        <footer class="flex items-center justify-end gap-xs">
+          <button type="button" class="rounded bg-dark-surface-container-highest text-dark-on-surface px-md h-control-default text-label-lg" data-design-text-token="label-lg">取消</button>
+          <button type="button" class="rounded bg-main text-on-main px-md h-control-default text-label-lg" data-design-text-token="label-lg">应用配置</button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md text-dark-on-surface mb-xs" data-design-text-token="headline-md">interactive (列表行与动作项)</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      可点击的列表项或导航卡片，使用微动效（200ms ease）提供即时悬停反馈。
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: card-interactive -->
+      <a href="#preset" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="w-72 rounded bg-dark-surface-container-highest px-lg py-md flex items-center justify-between transition-colors duration-micro ease-micro hover:bg-dark-secondary-container">
+        <div>
+          <h3 class="text-body-md text-dark-on-surface" data-design-text-token="body-md">1. 默认预设</h3>
+          <p class="text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">自动保存配置</p>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+      </a>
+
+      <!-- COMPONENT: card-interactive-2 -->
+      <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-72 rounded bg-dark-surface-container-highest px-lg py-md flex items-center justify-between transition-colors duration-micro ease-micro hover:bg-dark-secondary-container cursor-pointer">
+        <div>
+          <h3 class="text-body-md text-dark-on-surface" data-design-text-token="body-md">系统状态检查</h3>
+          <p class="text-label-sm text-dark-tertiary" data-design-text-token="label-sm">32 项指标 · 已完成</p>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-dark-tertiary" aria-hidden="true">check_circle</span>
+      </div>
+    </div>
+  </section>
+
+
+
+</body></html>

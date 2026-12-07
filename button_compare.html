@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>按钮尺寸对比（纯整数间距版）</title>
+  <style>
+    html { font-size: 10px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2.4rem;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+    body.light {
+      --bg-page: hsl(358 10% 96%);
+      --bg-card: hsl(358 10% 90%);
+      --bg-cell: hsl(358 10% 85%);
+      --fg-text: hsl(358 14% 16%);
+      --fg-muted: hsla(358, 14%, 16%, 0.6);
+      --main-bg: #927273;
+      --main-fg: #2C1B1C;
+      --main-border: #5E4344;
+    }
+    body.dark {
+      --bg-page: hsl(358 10% 10%);
+      --bg-card: hsl(358 10% 16%);
+      --bg-cell: hsl(358 10% 21%);
+      --fg-text: hsl(358 12% 86%);
+      --fg-muted: hsla(358, 12%, 86%, 0.62);
+      --main-bg: #927273;
+      --main-fg: #2C1B1C;
+      --main-border: #3B2829;
+    }
+    body {
+      background: var(--bg-page);
+      color: var(--fg-text);
+    }
+    .wrap {
+      max-width: 116rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem 2rem;
+      border-radius: 3.2rem;
+      background: var(--bg-card);
+    }
+    .top h1 {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 2.4rem;
+      font-weight: 700;
+    }
+    .switch-btn {
+      padding: 0.8rem 1.6rem;
+      border-radius: 3.2rem;
+      border: 0.1rem solid var(--main-border);
+      background: var(--main-bg);
+      color: var(--main-fg);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 11rem repeat(4, 1fr);
+      gap: 1.2rem;
+      padding: 1.6rem;
+      border-radius: 3.2rem;
+      background: var(--bg-card);
+      align-items: stretch;
+    }
+    .col-head {
+      text-align: center;
+      font-size: 1.5rem;
+      line-height: 2rem;
+      font-weight: 700;
+      padding: 0.8rem 0;
+    }
+    .row-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 1rem;
+      font-size: 1.6rem;
+      line-height: 2.2rem;
+      font-weight: 700;
+    }
+    .row-head small {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+    .cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem 1.2rem;
+      border-radius: 2.4rem;
+      background: var(--bg-cell);
+    }
+    .desc {
+      font-size: 1.2rem;
+      line-height: 1.8rem;
+      color: var(--fg-muted);
+      text-align: center;
+    }
+    .size-out {
+      font-size: 1.2rem;
+      line-height: 1.6rem;
+      font-weight: 600;
+      color: var(--fg-text);
+    }
+
+    /* 通用按钮外观 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3.2rem;
+      border: 0.1rem solid var(--main-border);
+      background: var(--main-bg);
+      color: var(--main-fg);
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* owo_terminal 现有（1:1 还原 tag.js 与 box.js） */
+    .term-tag {
+      border: none;
+      font-size: 1.2rem;
+      line-height: 1.6rem;
+      padding: 0.4rem 0.8rem;
+    }
+    .term-box {
+      border: none;
+      font-size: 1.6rem;
+      line-height: normal;
+      font-weight: 400;
+      padding: 0.8rem;
+    }
+
+    /* 现在用的（owoUI 旧） */
+    .old-sm { font-size: 1.2rem; line-height: 1.4; padding: 0.4rem 1.0rem; }
+    .old-md { font-size: 1.4rem; line-height: 1.4; padding: 0.6rem 1.4rem; }
+    .old-lg { font-size: 1.6rem; line-height: 1.4; padding: 0.8rem 1.8rem; }
+
+    /* 纯整数新方案（严格 getSize(整数)，大号定稿方案 B） */
+    .new-xs { font-size: 1.2rem; line-height: 1.6rem; padding: 0.4rem 0.8rem; }
+    .new-sm { font-size: 1.2rem; line-height: 1.6rem; padding: 0.8rem 1.2rem; }
+    .new-md { font-size: 1.6rem; line-height: 2.0rem; padding: 0.8rem 1.6rem; }
+    .new-lg { font-size: 1.6rem; line-height: 2.0rem; padding: 1.2rem 2.4rem; }
+
+    /* Google 官方标准（Material 3） */
+    .goo-xs { height: 3.2rem; font-size: 1.4rem; line-height: 2.0rem; padding: 0 1.2rem; }
+    .goo-sm { height: 4.0rem; font-size: 1.4rem; line-height: 2.0rem; padding: 0 1.6rem; }
+    .goo-md { height: 4.0rem; font-size: 1.4rem; line-height: 2.0rem; padding: 0 2.4rem; }
+    .goo-lg { height: 5.6rem; font-size: 1.6rem; line-height: 2.4rem; padding: 0 2.4rem; }
+  </style>
+</head>
+<body class="light">
+  <div class="wrap">
+    <div class="top">
+      <h1>按钮尺寸左右对比（纯整数间距版）</h1>
+      <button class="switch-btn" id="toggleTheme" type="button">切换浅色 / 暗色</button>
+    </div>
+
+    <div class="grid">
+      <div></div>
+      <div class="col-head">owo_terminal 现有</div>
+      <div class="col-head">owoUI 现在用的（旧）</div>
+      <div class="col-head">纯整数新方案</div>
+      <div class="col-head">Google 官方标准</div>
+
+      <!-- 迷你 -->
+      <div class="row-head">
+        迷你
+        <small>工具条与微标签</small>
+      </div>
+      <div class="cell">
+        <button class="btn term-tag" data-measure>保存更改</button>
+        <div class="desc">Tag：字 12px · 上下 4px · 左右 8px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <div class="desc">旧版暂无这一档</div>
+      </div>
+      <div class="cell">
+        <button class="btn new-xs" data-measure>保存更改</button>
+        <div class="desc">字 12px · 行高 16px · 上下 4px · 左右 8px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn goo-xs" data-measure>保存更改</button>
+        <div class="desc">官方最小档（高 32px · 左右 12px）</div>
+        <div class="size-out"></div>
+      </div>
+
+      <!-- 小号 -->
+      <div class="row-head">
+        小号
+        <small>紧凑位置用</small>
+      </div>
+      <div class="cell">
+        <div class="desc">无此档位</div>
+      </div>
+      <div class="cell">
+        <button class="btn old-sm" data-measure>保存更改</button>
+        <div class="desc">字 12px · 上下 4px · 左右 10px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn new-sm" data-measure>保存更改</button>
+        <div class="desc">字 12px · 行高 16px · 上下 8px · 左右 12px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn goo-sm" data-measure>保存更改</button>
+        <div class="desc">官方默认小号（高 40px · 左右 16px）</div>
+        <div class="size-out"></div>
+      </div>
+
+      <!-- 中号（标准） -->
+      <div class="row-head">
+        中号
+        <small>平时标准默认</small>
+      </div>
+      <div class="cell">
+        <button class="btn term-box" data-measure>保存更改</button>
+        <div class="desc">Box：字 16px · 四边 8px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn old-md" data-measure>保存更改</button>
+        <div class="desc">字 14px · 上下 6px · 左右 14px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn new-md" data-measure>保存更改</button>
+        <div class="desc">字 16px · 行高 20px · 上下 8px · 左右 16px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn goo-md" data-measure>保存更改</button>
+        <div class="desc">旧版默认款（高 40px · 左右 24px）</div>
+        <div class="size-out"></div>
+      </div>
+
+      <!-- 大号 -->
+      <div class="row-head">
+        大号
+        <small>强调主操作</small>
+      </div>
+      <div class="cell">
+        <div class="desc">无此档位</div>
+      </div>
+      <div class="cell">
+        <button class="btn old-lg" data-measure>保存更改</button>
+        <div class="desc">字 16px · 上下 8px · 左右 18px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn new-lg" data-measure>保存更改</button>
+        <div class="desc">字 16px · 行高 20px · 上下 12px · 左右 24px</div>
+        <div class="size-out"></div>
+      </div>
+      <div class="cell">
+        <button class="btn goo-lg" data-measure>保存更改</button>
+        <div class="desc">官方中大号（高 56px · 左右 24px）</div>
+        <div class="size-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const measureAll = () => {
+      document.querySelectorAll("[data-measure]").forEach(btn => {
+        const rect = btn.getBoundingClientRect()
+        const out = btn.parentElement.querySelector(".size-out")
+        if (out) {
+          out.textContent = "实测：宽 " + Math.round(rect.width) + "px × 高 " + Math.round(rect.height) + "px"
+        }
+      })
+    }
+    document.getElementById("toggleTheme").addEventListener("click", () => {
+      document.body.classList.toggle("dark")
+      document.body.classList.toggle("light")
+      requestAnimationFrame(measureAll)
+    })
+    window.addEventListener("load", measureAll)
+    window.addEventListener("resize", measureAll)
+    measureAll()
+  </script>
+</body>
+</html>

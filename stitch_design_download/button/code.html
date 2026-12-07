@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — 通用胶囊 UI 规范</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+(function () {
+  const THEME_KEY = 'capsule-ui-theme';
+
+  if (typeof document !== 'undefined') {
+    const saved = (() => {
+      try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+    })();
+    const root = document.documentElement;
+    if (saved === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    } else if (saved === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    }
+
+    if (!document.getElementById('capsule-theme-vars')) {
+      const style = document.createElement('style');
+      style.id = 'capsule-theme-vars';
+      style.textContent = `
+        :root {
+          --c-primary: 114 85 86;
+          --c-on-primary: 255 255 255;
+          --c-primary-container: 140 109 110;
+          --c-on-primary-container: 255 251 255;
+          --c-secondary: 106 91 91;
+          --c-on-secondary: 255 255 255;
+          --c-secondary-container: 243 222 222;
+          --c-on-secondary-container: 112 97 97;
+          --c-tertiary: 77 96 84;
+          --c-on-tertiary: 255 255 255;
+          --c-error: 144 74 74;
+          --c-on-error: 255 255 255;
+          --c-background: 255 248 245;
+          --c-on-background: 31 27 24;
+          --c-surface: 255 248 245;
+          --c-surface-container-lowest: 255 252 250;
+          --c-surface-container-low: 251 242 237;
+          --c-surface-container: 246 236 231;
+          --c-surface-container-high: 240 230 225;
+          --c-surface-container-highest: 234 225 220;
+          --c-on-surface: 31 27 24;
+          --c-on-surface-variant: 79 68 68;
+          --c-outline: 129 116 116;
+          --c-outline-variant: 211 195 195;
+          --c-icon-border: 211 195 195;
+        }
+        html.dark {
+          --c-primary: 227 189 190;
+          --c-on-primary: 66 42 43;
+          --c-primary-container: 170 136 137;
+          --c-on-primary-container: 25 7 8;
+          --c-secondary: 214 194 194;
+          --c-on-secondary: 58 45 46;
+          --c-secondary-container: 81 67 68;
+          --c-on-secondary-container: 196 177 177;
+          --c-tertiary: 182 204 189;
+          --c-on-tertiary: 34 52 42;
+          --c-error: 255 179 178;
+          --c-on-error: 87 29 31;
+          --c-background: 22 19 16;
+          --c-on-background: 194 181 173;
+          --c-surface: 22 19 16;
+          --c-surface-container-lowest: 17 13 11;
+          --c-surface-container-low: 31 27 24;
+          --c-surface-container: 35 31 28;
+          --c-surface-container-high: 46 41 38;
+          --c-surface-container-highest: 57 52 49;
+          --c-on-surface: 194 181 173;
+          --c-on-surface-variant: 156 143 135;
+          --c-outline: 133 122 115;
+          --c-outline-variant: 79 68 68;
+          --c-icon-border: 57 52 50;
+        }
+        body {
+          transition: background-color 500ms ease, color 500ms ease;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const mountToggle = () => {
+      if (!document.body || document.getElementById('capsule-master-theme-toggle')) return;
+      const wrap = document.createElement('div');
+      wrap.id = 'capsule-master-theme-toggle';
+      wrap.className = 'fixed top-lg right-lg z-50 rounded bg-dark-surface-container-high border border-dark-outline-variant shadow-[0_4px_16px_rgba(0,0,0,0.15)] px-md py-xs inline-flex items-center gap-sm';
+
+      const label = document.createElement('span');
+      label.className = 'text-label-sm font-medium text-dark-on-surface select-none';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-label', '切换浅色或深色主题');
+      btn.className = 'relative inline-flex items-center w-11 h-control-compact rounded p-hairline transition-colors duration-micro ease-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main';
+
+      const knob = document.createElement('span');
+      knob.className = 'w-6 h-6 rounded bg-white shadow-sm transition-transform duration-micro ease-micro inline-flex items-center justify-center text-black';
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-outlined text-[14px]';
+      icon.setAttribute('aria-hidden', 'true');
+      knob.appendChild(icon);
+      btn.appendChild(knob);
+
+      const syncUI = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-checked', String(isDark));
+        label.textContent = isDark ? '深色模式' : '浅色模式';
+        btn.style.backgroundColor = isDark ? '#927273' : '#D3C3C3';
+        knob.style.transform = isDark ? 'translateX(16px)' : 'translateX(0px)';
+        icon.textContent = isDark ? 'dark_mode' : 'light_mode';
+      };
+
+      btn.addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        document.documentElement.classList.toggle('light', !nextDark);
+        try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (_) {}
+        syncUI();
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
+          const isDark = e.newValue === 'dark';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.classList.toggle('light', !isDark);
+          syncUI();
+        }
+      });
+
+      wrap.appendChild(label);
+      wrap.appendChild(btn);
+      document.body.appendChild(wrap);
+      syncUI();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountToggle);
+    } else {
+      mountToggle();
+    }
+  }
+})();
+
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'main': '#927273',
+        'on-main': '#2C1B1C',
+        'red': '#A85D5D',
+        'on-red': '#FDF9F9',
+        'orange': '#D27A45',
+        'on-orange': '#3F2312',
+        'yellow': '#A17520',
+        'on-yellow': '#161106',
+        'green': '#4F825B',
+        'on-green': '#020603',
+        'cyan': '#468E91',
+        'on-cyan': '#0B1D1E',
+        'blue': '#5A6F8C',
+        'on-blue': '#EDF1F7',
+        'purple': '#6B607B',
+        'on-purple': '#E5E0EE',
+        'gray': '#857E7A',
+        'on-gray': '#191512',
+        'white': '#EDEDED',
+        'on-white': '#1C1917',
+        'black': '#1C1917',
+        'on-black': '#A8968B',
+        'light-primary': '#725556',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8C6D6E',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#6A5B5B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F3DEDE',
+        'light-on-secondary-container': '#706161',
+        'light-tertiary': '#4D6054',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#904A4A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#1F1B18',
+        'light-surface': '#FFF8F5',
+        'light-surface-container-low': '#FBF2ED',
+        'light-surface-container': '#F6ECE7',
+        'light-surface-container-high': '#F0E6E1',
+        'light-surface-container-highest': '#EAE1DC',
+        'light-on-surface': '#1F1B18',
+        'light-on-surface-variant': '#4F4444',
+        'light-outline': '#817474',
+        'light-outline-variant': '#D3C3C3',
+        'dark-primary': 'rgb(var(--c-primary) / <alpha-value>)',
+        'dark-on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
+        'dark-primary-container': 'rgb(var(--c-primary-container) / <alpha-value>)',
+        'dark-on-primary-container': 'rgb(var(--c-on-primary-container) / <alpha-value>)',
+        'dark-secondary': 'rgb(var(--c-secondary) / <alpha-value>)',
+        'dark-on-secondary': 'rgb(var(--c-on-secondary) / <alpha-value>)',
+        'dark-secondary-container': 'rgb(var(--c-secondary-container) / <alpha-value>)',
+        'dark-on-secondary-container': 'rgb(var(--c-on-secondary-container) / <alpha-value>)',
+        'dark-tertiary': 'rgb(var(--c-tertiary) / <alpha-value>)',
+        'dark-on-tertiary': 'rgb(var(--c-on-tertiary) / <alpha-value>)',
+        'dark-error': 'rgb(var(--c-error) / <alpha-value>)',
+        'dark-on-error': 'rgb(var(--c-on-error) / <alpha-value>)',
+        'dark-background': 'rgb(var(--c-background) / <alpha-value>)',
+        'dark-on-background': 'rgb(var(--c-on-background) / <alpha-value>)',
+        'dark-surface': 'rgb(var(--c-surface) / <alpha-value>)',
+        'dark-surface-container-lowest': 'rgb(var(--c-surface-container-lowest) / <alpha-value>)',
+        'dark-surface-container-low': 'rgb(var(--c-surface-container-low) / <alpha-value>)',
+        'dark-surface-container': 'rgb(var(--c-surface-container) / <alpha-value>)',
+        'dark-surface-container-high': 'rgb(var(--c-surface-container-high) / <alpha-value>)',
+        'dark-surface-container-highest': 'rgb(var(--c-surface-container-highest) / <alpha-value>)',
+        'dark-on-surface': 'rgb(var(--c-on-surface) / <alpha-value>)',
+        'dark-on-surface-variant': 'rgb(var(--c-on-surface-variant) / <alpha-value>)',
+        'dark-outline': 'rgb(var(--c-outline) / <alpha-value>)',
+        'dark-outline-variant': 'rgb(var(--c-outline-variant) / <alpha-value>)',
+        'dark-icon-border': 'rgb(var(--c-icon-border) / <alpha-value>)',
+      },
+      borderRadius: {
+        'DEFAULT': '32px',
+        'lg': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'none': '0px',
+        'hairline': '2px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'control-compact': '28px',
+        'control-default': '32px',
+        'control-lg': '40px',
+        'control-touch': '48px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['20px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'micro': '200ms',
+        'standard': '300ms',
+        'ambient': '500ms',
+      },
+      transitionDelay: {
+        'micro': '0ms',
+        'standard': '0ms',
+        'ambient': '0ms',
+      },
+      transitionTimingFunction: {
+        'micro': 'ease',
+        'standard': 'ease',
+        'ambient': 'ease',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Commissioner:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-xl pb-lg border-b border-dark-outline-variant">
+    <h1 class="font-headline text-headline-lg font-bold text-dark-on-surface mb-xs" data-design-text-token="headline-lg">Button &amp; Tag</h1>
+    <p class="text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+      通用胶囊与圆角矩形按钮组件。全站统一 32px 圆角（≤64px 自动钳位为全胶囊/圆角矩形），通过背景色与同族前景色区分强调层级。
+    </p>
+  </header>
+
+  <section class="mb-xl bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md font-semibold text-dark-on-surface mb-xs" data-design-text-token="headline-md">primary</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      主操作与当前激活的导航胶囊（如侧栏选中项、顶部当前标签页），使用主色 main 配同色系混色前景。
+    </p>
+    <div class="flex flex-wrap items-end gap-md">
+      <div class="flex flex-col items-start gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Default (32px)</span>
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded bg-main text-on-main px-lg h-control-default font-medium transition-colors duration-micro ease-micro hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+          <span class="text-label-lg" data-design-text-token="label-lg">保存更改</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Large CTA (40px)</span>
+        <!-- COMPONENT: button-primary-lg -->
+        <button data-component-id="button-primary-lg" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded bg-main text-on-main px-xl h-control-lg font-medium transition-colors duration-micro ease-micro hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+          <span class="text-label-lg" data-design-text-token="label-lg">发送消息</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Secondary</span>
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center rounded bg-dark-surface-container-highest text-dark-on-surface px-lg h-control-default font-medium transition-colors duration-micro ease-micro hover:bg-dark-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+          <span class="text-label-lg" data-design-text-token="label-lg">基本设置</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Destructive</span>
+        <!-- COMPONENT: button-destructive -->
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center rounded bg-red text-on-red px-lg h-control-default font-medium transition-colors duration-micro ease-micro hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-error">
+          <span class="text-label-lg" data-design-text-token="label-lg">删除会话</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Disabled</span>
+        <!-- COMPONENT: button-primary-disabled -->
+        <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center rounded bg-dark-surface-container-high text-dark-outline px-lg h-control-default opacity-50 cursor-not-allowed">
+          <span class="text-label-lg" data-design-text-token="label-lg">不可用</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-xl bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md font-semibold text-dark-on-surface mb-xs" data-design-text-token="headline-md">icon (圆角矩形图标按钮)</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      窗口控制按钮（置顶、确认、最小化、关闭）与工具栏图标按钮，同样遵循统一 32px 圆角矩形规范，尺寸为 28px/32px 档位。
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <div class="flex flex-col items-center gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Neutral</span>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="置顶窗口" class="inline-flex items-center justify-center rounded bg-dark-surface-container-highest text-dark-on-surface px-sm h-control-default border border-dark-icon-border transition-colors duration-micro ease-micro hover:bg-dark-secondary-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">push_pin</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Confirm</span>
+        <!-- COMPONENT: button-icon-confirm -->
+        <button data-component-id="button-icon-confirm" data-component-type="button" data-component-variant="icon" type="button" aria-label="确认" class="inline-flex items-center justify-center rounded bg-red text-on-red px-sm h-control-default border border-dark-icon-border transition-colors duration-micro ease-micro hover:opacity-90">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-xs">
+        <span class="text-label-sm text-dark-outline" data-design-text-token="label-sm">Info</span>
+        <!-- COMPONENT: button-icon-info -->
+        <button data-component-id="button-icon-info" data-component-type="button" data-component-variant="icon" type="button" aria-label="最小化" class="inline-flex items-center justify-center rounded bg-blue text-on-blue px-sm h-control-default border border-dark-icon-border transition-colors duration-micro ease-micro hover:opacity-90">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-dark-surface-container rounded p-md">
+    <h2 class="font-headline text-headline-md text-dark-on-surface mb-xs" data-design-text-token="headline-md">with-icon (Tag 紧凑模式)</h2>
+    <p class="text-label-sm text-dark-on-surface-variant mb-lg" data-design-text-token="label-sm">
+      行内图标档 = 字号档 + 1（12px 说明字配 16px 图标；16px 正文配 20px 图标），常用于聊天工具条与状态标签。
+    </p>
+    <div class="flex flex-wrap items-center gap-sm">
+      <!-- COMPONENT: button-with-icon -->
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-xs rounded bg-dark-surface-container-highest text-dark-on-surface px-md h-control-default transition-colors duration-micro ease-micro hover:bg-dark-secondary-container">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+        <span class="text-label-lg" data-design-text-token="label-lg">工作目录</span>
+      </button>
+
+      <!-- COMPONENT: button-tag-compact -->
+      <button data-component-id="button-tag-compact" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-xs rounded bg-green text-on-green px-sm h-control-compact transition-colors duration-micro ease-micro hover:opacity-90">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">fiber_manual_record</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">工具读写</span>
+      </button>
+
+      <!-- COMPONENT: button-tag-warning -->
+      <button data-component-id="button-tag-warning" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-xs rounded bg-orange text-on-orange px-sm h-control-compact transition-colors duration-micro ease-micro hover:opacity-90">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">撤销</span>
+      </button>
+    </div>
+  </section>
+
+
+
+</body></html>

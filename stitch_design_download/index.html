@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>暖灰粉棕 · 通用胶囊 UI 组件库预览</title>
+  <style>
+    :root {
+      --bg: #FFF8F5;
+      --surface-low: #FBF2ED;
+      --surface: #F6ECE7;
+      --surface-high: #F0E6E1;
+      --surface-highest: #EAE1DC;
+      --on-surface: #1F1B18;
+      --on-surface-variant: #4F4444;
+      --outline: #817474;
+      --outline-variant: #D3C3C3;
+      --icon-border: #D3C3C3;
+      --primary: #725556;
+      --error: #904A4A;
+      --main: #725556;
+      --on-main: #FFFFFF;
+      --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.10);
+      --radius: 32px;
+    }
+
+    html.dark {
+      --bg: #161310;
+      --surface-low: #1F1B18;
+      --surface: #231F1C;
+      --surface-high: #2E2926;
+      --surface-highest: #393431;
+      --on-surface: #C2B5AD;
+      --on-surface-variant: #9C8F87;
+      --outline: #857A73;
+      --outline-variant: #4F4444;
+      --icon-border: #393432;
+      --primary: #E3BDBE;
+      --error: #FFB3B2;
+      --main: #927273;
+      --on-main: #2C1B1C;
+      --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--on-surface);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 300ms ease, color 300ms ease;
+    }
+
+    .shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    /* 左侧导航浮岛 */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: var(--main);
+      color: var(--on-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--on-surface-variant);
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-high);
+      color: var(--on-surface);
+      padding: 0 14px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--on-surface-variant);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: var(--surface-highest);
+    }
+
+    .nav-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 2px;
+    }
+
+    .nav-scroll::-webkit-scrollbar,
+    .spec-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .nav-scroll::-webkit-scrollbar-thumb,
+    .spec-scroll::-webkit-scrollbar-thumb {
+      background: var(--outline-variant);
+      border-radius: 999px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      padding: 2px 12px 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      line-height: 18px;
+      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-high);
+      border-color: var(--icon-border);
+    }
+
+    .nav-item.active {
+      background: var(--main);
+      color: var(--on-main);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-item-en {
+      font-size: 11px;
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 8px 10px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+    }
+
+    /* 中央主展示浮岛 */
+    .stage {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      padding: 4px;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: var(--surface-high);
+      border-radius: 28px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .page-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      background: var(--surface-low);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-low);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      line-height: 18px;
+      cursor: pointer;
+      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-highest);
+      border-color: var(--icon-border);
+    }
+
+    .pill-btn.active {
+      background: var(--main);
+      color: var(--on-main);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .action-btn {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-low);
+      color: var(--on-surface);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      line-height: 18px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 200ms ease, border-color 200ms ease;
+    }
+
+    .action-btn:hover {
+      background: var(--surface-highest);
+      border-color: var(--primary);
+    }
+
+    .action-btn.is-on {
+      background: var(--main);
+      color: var(--on-main);
+      border-color: var(--main);
+      font-weight: 600;
+    }
+
+    .viewport-wrap {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      position: relative;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--bg);
+      transition: width 300ms ease;
+    }
+
+    .preview-frame.is-constrained {
+      border-left: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      box-shadow: var(--shadow-float);
+    }
+
+    /* 右侧设计规范标注栏 */
+    .spec-panel {
+      width: 332px;
+      flex-shrink: 0;
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow: hidden;
+      transition: width 250ms ease, opacity 200ms ease;
+    }
+
+    .spec-panel.collapsed {
+      display: none;
+    }
+
+    .spec-tabs {
+      display: flex;
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .spec-tab {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    }
+
+    .spec-tab:hover {
+      color: var(--on-surface);
+      background: var(--surface-high);
+    }
+
+    .spec-tab.active {
+      background: var(--main);
+      color: var(--on-main);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .spec-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 2px;
+    }
+
+    .spec-card {
+      background: var(--surface-high);
+      border-radius: 24px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .spec-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--on-surface);
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .spec-text {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--on-surface-variant);
+    }
+
+    .spec-kv {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .spec-key {
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+
+    .spec-val {
+      color: var(--on-surface);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .spec-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      background: var(--surface-low);
+      color: var(--on-surface);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .swatch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .swatch-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--surface-low);
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .swatch-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .swatch-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .swatch-desc {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .variant-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-low);
+      color: var(--on-surface);
+    }
+
+    /* 截图画廊模式 */
+    .gallery-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .gallery-view.visible {
+      display: block;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-card {
+      background: var(--surface-high);
+      border-radius: 24px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 200ms ease, background-color 200ms ease;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-2px);
+      background: var(--surface-highest);
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: var(--surface-low);
+    }
+
+    .gallery-caption {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      padding: 0 4px;
+    }
+
+    /* 灯箱大图 */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 1120px) {
+      .spec-panel {
+        width: 280px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .shell {
+        flex-direction: column;
+        padding: 8px;
+        gap: 8px;
+      }
+      .sidebar {
+        width: 100%;
+        max-height: 200px;
+      }
+      .spec-panel {
+        width: 100%;
+        max-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">UI</div>
+        <div class="brand-text">
+          <div class="brand-title">通用胶囊 UI 规范</div>
+          <div class="brand-sub">Stitch 组件预览台</div>
+        </div>
+      </div>
+
+      <input id="searchInput" class="search-input" type="text" placeholder="检索组件名称或英文标识..." autocomplete="off">
+
+      <nav id="navScroll" class="nav-scroll" aria-label="组件目录"></nav>
+
+      <div class="sidebar-footer">
+        <span>共 22 个组件</span>
+        <span>↑ / ↓ 切换</span>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div id="pageTitle" class="page-title">加载中...</div>
+          <span id="pagePath" class="page-path"></span>
+        </div>
+
+        <div class="topbar-right">
+          <div id="viewportGroup" class="pill-group" role="group" aria-label="预览视口宽度">
+            <button type="button" class="pill-btn active" data-width="100%">桌面</button>
+            <button type="button" class="pill-btn" data-width="768px">平板</button>
+            <button type="button" class="pill-btn" data-width="390px">手机</button>
+          </div>
+
+          <button id="themeBtn" type="button" class="action-btn">切换浅色</button>
+          <button id="specToggleBtn" type="button" class="action-btn is-on">设计规范</button>
+          <a id="openRawLink" class="action-btn" href="#" target="_blank" rel="noopener">新标签打开</a>
+        </div>
+      </header>
+
+      <section class="viewport-wrap">
+        <iframe id="previewFrame" class="preview-frame" title="组件实时预览"></iframe>
+        <div id="galleryView" class="gallery-view">
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside id="specPanel" class="spec-panel" aria-label="设计规范标注栏">
+      <div class="spec-tabs" role="tablist">
+        <button id="tabComponentSpec" type="button" class="spec-tab active" role="tab" aria-selected="true">当前组件规范</button>
+        <button id="tabGlobalSpec" type="button" class="spec-tab" role="tab" aria-selected="false">描边与全局令牌</button>
+      </div>
+      <div id="specScroll" class="spec-scroll"></div>
+    </aside>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="截图大图预览">
+    <img id="lightboxImg" src="" alt="参考截图大图">
+  </div>
+
+  <script>
+    const THEME_KEY = 'capsule-ui-theme';
+
+    const GROUPS = [
+      {
+        title: '基础与排版',
+        items: [
+          { id: 'typography', zh: '排版标尺', en: 'Typography', src: './typography/code.html' },
+          { id: 'button', zh: '按钮与标签', en: 'Button', src: './button/code.html' },
+          { id: 'badge', zh: '徽章与状态', en: 'Badge', src: './badge/code.html' }
+        ]
+      },
+      {
+        title: '表单与输入',
+        items: [
+          { id: 'input_field', zh: '输入框', en: 'Input Field', src: './input_field/code.html' },
+          { id: 'select', zh: '胶囊选择器', en: 'Select', src: './select/code.html' },
+          { id: 'checkbox', zh: '复选框', en: 'Checkbox', src: './checkbox/code.html' },
+          { id: 'radio', zh: '单选组', en: 'Radio', src: './radio/code.html' },
+          { id: 'toggle', zh: '开关控件', en: 'Toggle', src: './toggle/code.html' },
+          { id: 'slider', zh: '滑动条', en: 'Slider', src: './slider/code.html' }
+        ]
+      },
+      {
+        title: '容器与导航',
+        items: [
+          { id: 'card', zh: '卡片与浮窗', en: 'Card', src: './card/code.html' },
+          { id: 'tabs', zh: '胶囊标签页', en: 'Tabs', src: './tabs/code.html' },
+          { id: 'accordion', zh: '折叠面板', en: 'Accordion', src: './accordion/code.html' },
+          { id: 'dropdown_menu', zh: '下拉菜单', en: 'Dropdown', src: './dropdown_menu/code.html' },
+          { id: 'table', zh: '数据表格', en: 'Table', src: './table/code.html' },
+          { id: 'settings_panel', zh: '设置面板', en: 'Settings', src: './settings_panel/code.html' }
+        ]
+      },
+      {
+        title: '浮层与反馈',
+        items: [
+          { id: 'modal', zh: '弹窗与抽屉', en: 'Modal', src: './modal/code.html' },
+          { id: 'tooltip', zh: '提示气泡', en: 'Tooltip', src: './tooltip/code.html' },
+          { id: 'alert', zh: '行内提示', en: 'Alert', src: './alert/code.html' },
+          { id: 'toast', zh: '轻量通知', en: 'Toast', src: './toast/code.html' },
+          { id: 'progress', zh: '进度与加载', en: 'Progress', src: './progress/code.html' },
+          { id: 'skeleton', zh: '骨架屏占位', en: 'Skeleton', src: './skeleton/code.html' },
+          { id: 'empty_state', zh: '空状态占位', en: 'Empty State', src: './empty_state/code.html' }
+        ]
+      },
+      {
+        title: '参考素材',
+        items: [
+          { id: '__screenshots__', zh: '原始设计截图 (15)', en: 'Gallery', src: '' }
+        ]
+      }
+    ];
+
+    const COMPONENT_SPECS = {
+      typography: {
+        summary: '采用离散的 4px 字号阶梯与标准字重对比，行高恒等于字号 + 4px，兼顾清晰层级与柔和阅读节奏。',
+        geometry: [
+          ['字号阶梯', '12 / 16 / 20 / 24 / 28 / 64px'],
+          ['行高规则', '严格比字号高一档（+4px）'],
+          ['字体家族', 'Poppins（标题）/ Commissioner（正文）/ Spline Sans Mono（代码）'],
+          ['字重档位', '700 主标题 · 600 板块 · 500 标签 · 400 正文']
+        ],
+        color: [
+          ['主文字', 'on-surface（暗 #C2B5AD / 浅 #1F1B18）'],
+          ['次要说明', 'on-surface-variant（暗 #9C8F87 / 浅 #4F4444）'],
+          ['弱提示', 'outline（暗 #857A73 / 浅 #817474）']
+        ],
+        border: [
+          ['常规边界', '页头与分组使用 1px outline-variant 底线'],
+          ['行内代码', 'surface-container-highest 底板配 1px icon-border']
+        ],
+        a11y: '每个文本节点显式绑定 data-design-text-token，禁止跨档混搭行高；长段英文与代码独立切换等宽字体栈。',
+        variants: ['typography-display', 'typography-headline-lg', 'typography-headline-md', 'typography-title-md', 'typography-body', 'typography-mono', 'typography-label', 'typography-caption']
+      },
+      button: {
+        summary: '全站统一 32px 胶囊圆角；主操作锚定品牌粉棕 main，次操作依托表面明度阶梯，图标按钮同样保持圆角矩形。',
+        geometry: [
+          ['标准高度', '28px 紧凑 / 32px 默认 / 40px 大按钮 / 48px 触控'],
+          ['圆角规格', '32px（高度 ≤ 64px 自动钳位成胶囊）'],
+          ['内边距', '水平 12px–16px；图文间距 4px–8px'],
+          ['图标尺寸', '16px 正文配 20px 图标（+4px 视觉等重）']
+        ],
+        color: [
+          ['主按钮', 'bg-main (#927273) + text-on-main (#2C1B1C)'],
+          ['次按钮', 'surface-container-highest + on-surface'],
+          ['危险操作', 'bg-red (#A85D5D) + text-on-red (#FDF9F9)'],
+          ['语义标签', '成对取用 11 色卡（严禁跨色混搭前景）']
+        ],
+        border: [
+          ['实底按钮', '无描边，依靠色块与明度差确立边界'],
+          ['图标/次级按钮', '1px icon-border（暗 #393432 / 浅 #D3C3C3）'],
+          ['键盘聚焦', '2px focus-visible:outline-dark-primary'],
+          ['禁用态', 'opacity 降低 + cursor-not-allowed，不响应悬停']
+        ],
+        a11y: '纯图标按钮必须补充 aria-label，装饰图标标记 aria-hidden="true"；过渡动效 200ms ease。',
+        variants: ['button-primary', 'button-primary-lg', 'button-secondary', 'button-destructive', 'button-primary-disabled', 'button-icon', 'button-icon-confirm', 'button-icon-info', 'button-with-icon', 'button-tag-compact', 'button-tag-warning']
+      },
+      badge: {
+        summary: '轻量状态与计数徽章，结合前置圆点或 16px 图标承载状态信息，强调可验证的简明数据。',
+        geometry: [
+          ['圆角规格', '32px 全胶囊；纯圆点使用 50% (rounded-full)'],
+          ['文字字号', 'label-sm 12px / 行高 16px / 字重 500'],
+          ['内边距', '水平 8px、垂直 2px–4px，前置点距文字 4px–6px']
+        ],
+        color: [
+          ['成功 / 警告 / 错误', 'green / yellow / red 成对前景配比'],
+          ['中性计数', 'surface-container-highest + on-surface'],
+          ['高优提醒', 'bg-red + text-on-red']
+        ],
+        border: [
+          ['实体徽章', '默认无描边，依赖明度反差'],
+          ['描边/轻量徽章', '1px 对应语义色 30% 透明度或 outline-variant']
+        ],
+        a11y: '不能仅靠颜色区分状态，需配以文字标签或图标语义；纯圆点需附带屏幕阅读器文本或 aria-label。',
+        variants: ['badge-numeric', 'badge-numeric-alert', 'badge-status-success', 'badge-status-warning', 'badge-status-error', 'badge-status-info', 'badge-dot']
+      },
+      input_field: {
+        summary: '单行文本输入槽，通过下沉或抬升的表面阶梯呈现凹槽感，聚焦与报错状态由 2px 描边即时反馈。',
+        geometry: [
+          ['控件高度', '40px（control-lg）为主，紧凑场景 32px'],
+          ['圆角规格', '32px 全胶囊'],
+          ['水平内边距', '12px–16px（避开 32px 圆角 9.37px 裁切安全区）']
+        ],
+        color: [
+          ['输入框底色', 'surface-container-low 或 surface-container-highest'],
+          ['输入文字', 'on-surface；占位提示 text-dark-outline']
+        ],
+        border: [
+          ['默认描边', '1px outline-variant 或 outline'],
+          ['聚焦态', 'border-dark-primary + 1px/2px focus:ring-dark-primary'],
+          ['错误态', '2px border-dark-error（暗 #FFB3B2 / 浅 #904A4A）'],
+          ['禁用态', '低饱和底色 + 弱化 outline-variant，cursor-not-allowed']
+        ],
+        a11y: '必须绑定 <label for>；校验报错时补充 aria-invalid="true" 与 role="alert" 提示语。',
+        variants: ['input-field-text', 'input-field-error', 'input-field-disabled', 'input-field-icon']
+      },
+      select: {
+        summary: '包含原生下拉选择器与自定义胶囊浮层选择器，确保与输入框高度、圆角及聚焦反馈完全齐平。',
+        geometry: [
+          ['触发器高度', '40px，圆角 32px，左右内边距 12px–16px'],
+          ['浮层菜单', '圆角 32px，内边距 4px–8px（包裹圆角选项）']
+        ],
+        color: [
+          ['触发器', 'surface-container-highest + on-surface'],
+          ['选中项', 'bg-main + text-on-main，悬停态 surface-container-highest']
+        ],
+        border: [
+          ['触发器默认', '1px outline-variant 或 outline'],
+          ['展开/聚焦', 'border-dark-primary + focus:ring-dark-primary'],
+          ['浮层容器', '1px outline-variant + 浮窗阴影 0 4px 16px rgba(0,0,0,0.15)']
+        ],
+        a11y: '自定义选择器需维护 aria-expanded、aria-haspopup="listbox" 及方向键切换焦点。',
+        variants: ['select-native', 'select-native-disabled', 'select-custom']
+      },
+      checkbox: {
+        summary: '支持独立勾选、分组多选、错误提示与禁用态；未选态依赖较高对比度 outline 凸显热区，选中态灌入主色 main。',
+        geometry: [
+          ['勾选框尺寸', '20px × 20px（或 18px），视觉触控区 ≥ 32px'],
+          ['文字间距', 'gap 8px–12px，组内纵向间距 8px–12px']
+        ],
+        color: [
+          ['选中填充', 'bg-main (#927273) + on-main 勾选图标'],
+          ['错误勾选', 'bg-red + on-red']
+        ],
+        border: [
+          ['未选默认', '1px–2px border-dark-outline（显性边界，暗 #857A73）'],
+          ['悬停态', 'peer-hover:border-dark-primary'],
+          ['选中态', 'peer-checked:border-main（错误态 peer-checked:border-red）'],
+          ['键盘聚焦', '2px peer-focus-visible:outline-dark-primary']
+        ],
+        a11y: '使用原生 <input type="checkbox" class="peer sr-only"> 搭配视觉框，完整保留空格键切换与表单提交语义。',
+        variants: ['checkbox-standard', 'checkbox-checked', 'checkbox-error', 'checkbox-disabled', 'checkbox-group']
+      },
+      radio: {
+        summary: '互斥单选控件，涵盖标准列表、水平排列与卡片式单选，强调选中态的明确主色锚点。',
+        geometry: [
+          ['单选圆点', '20px 正圆（rounded-full），内芯 8px–10px'],
+          ['卡片单选', '32px 圆角，内边距 12px–16px，卡片间距 8px–12px']
+        ],
+        color: [
+          ['选中圆环与内芯', 'main 主色标识'],
+          ['选中卡片底色', 'surface-container-high 配合主色边框']
+        ],
+        border: [
+          ['未选默认', '1px–2px border-dark-outline（卡片为 outline-variant）'],
+          ['悬停态', '向 dark-primary 过渡'],
+          ['选中态', 'peer-checked:border-main'],
+          ['键盘聚焦', '2px peer-focus-visible:outline-dark-primary']
+        ],
+        a11y: '同一组单选共享相同 name，外层用 fieldset/legend 或 role="radiogroup" 声明分组语义。',
+        variants: ['radio-standard', 'radio-horizontal', 'radio-card']
+      },
+      toggle: {
+        summary: '即时生效的布尔开关，提供独立开关、单行标签与带辅助说明三种组合，滑块位移动效锁定 200ms ease。',
+        geometry: [
+          ['轨道尺寸', '宽 44px × 高 24px–28px，全胶囊圆角'],
+          ['滑块尺寸', '20px–24px 正圆，内边距 hairline 2px']
+        ],
+        color: [
+          ['开启轨道', 'bg-main (#927273)，滑块纯白或高对比浅色'],
+          ['关闭轨道', 'surface-container-highest']
+        ],
+        border: [
+          ['关闭轨道', '1px outline-variant 或 icon-border'],
+          ['开启轨道', '无额外边框，由主色块直接界定'],
+          ['键盘聚焦', '2px focus-visible:outline-dark-primary']
+        ],
+        a11y: '必须使用原生 <button role="switch" aria-checked="true|false">，支持空格与回车切换。',
+        variants: ['toggle-standard', 'toggle-standard-on', 'toggle-standard-disabled', 'toggle-label', 'toggle-description']
+      },
+      slider: {
+        summary: '连续值、离散刻度与双端范围滑动条，使用粗细克制的胶囊轨道与清晰的主色填充段。',
+        geometry: [
+          ['轨道高度', '4px–8px 全胶囊圆角'],
+          ['手柄尺寸', '16px–20px 正圆，触控区 ≥ 32px']
+        ],
+        color: [
+          ['已选区段', 'bg-main (#927273)'],
+          ['未选轨道', 'surface-container-highest']
+        ],
+        border: [
+          ['手柄轮廓', '2px main 或 surface 对比环，确保在轨道上清晰剥离'],
+          ['聚焦态', '2px focus-visible:outline-dark-primary']
+        ],
+        a11y: '具备 aria-valuemin / aria-valuemax / aria-valuenow 与实时数值读数，支持左右方向键步进调节。',
+        variants: ['slider-continuous', 'slider-continuous-disabled', 'slider-discrete', 'slider-range']
+      },
+      card: {
+        summary: '浮窗与卡片的核心嵌套示范：严格区分“同心圆角 4px 嵌套”与“内容区 12px–16px 安全留白”，并展示宽窄窗口自适应标题栏。',
+        geometry: [
+          ['外框圆角', '32px，外框包标题栏 + 内容区时嵌套间距 4px (p-xs / gap-xs)'],
+          ['内容留白', '内边距 12px–16px（满足 ≥ 9.37px 圆角安全区）'],
+          ['标题栏规则', '不设副标题，宽窗单行排菜单，窄窗折出第二行圆角菜单条']
+        ],
+        color: [
+          ['浮窗标题栏', 'bg-main + text-on-main'],
+          ['表面阶梯', 'surface-container-low → container → high → highest 逐级抬升']
+        ],
+        border: [
+          ['卡片外框', '1px outline-variant 或 icon-border，避免厚重黑线'],
+          ['交互卡片悬停', '边框提亮至 dark-primary，搭配小卡阴影 0 1px 4px rgba(0,0,0,0.08)']
+        ],
+        a11y: '可点击卡片应使用语义化按钮或链接承载，并保持清晰的键盘聚焦轮廓。',
+        variants: ['card-elevated', 'card-elevated-narrow', 'card-mini-vertical', 'card-mini-horizontal', 'card-action', 'card-interactive', 'card-interactive-2']
+      },
+      tabs: {
+        summary: '同视图内的多分组切换控件，外层为暗色胶囊轨道，内层以 4px 嵌套间距包裹 32px 激活胶囊。',
+        geometry: [
+          ['轨道嵌套', '外轨道 p-xs (4px) + 选项 gap-xs (4px)'],
+          ['标签高度', '32px (control-default)，水平内边距 12px–16px'],
+          ['侧栏垂直态', '固定宽 176px (w-44) 轨道 + 右侧弹性面板']
+        ],
+        color: [
+          ['激活标签', 'bg-main (#927273) + text-on-main (#2C1B1C)'],
+          ['未选标签', '透明底 + on-surface-variant，悬停升至 surface-container-highest']
+        ],
+        border: [
+          ['外层轨道', '1px icon-border（极轻轮廓，不压迫内部胶囊）'],
+          ['键盘聚焦', '2px focus-visible:outline-dark-primary']
+        ],
+        a11y: '严格配备 role="tablist" / "tab" / "tabpanel" 与 aria-selected / aria-controls，支持方向键及 Home/End 切换。',
+        variants: ['tabs-horizontal', 'tabs-with-icon', 'tabs-vertical']
+      },
+      accordion: {
+        summary: '垂直折叠面板，通过明度阶梯区分展开态与收起态，过渡动效克制在 200ms–300ms ease。',
+        geometry: [
+          ['容器圆角', '32px，单项触发区高度 ≥ 40px，内边距 12px–16px'],
+          ['项间间距', '独立卡片组 gap 8px–12px，或同容器内 1px 分隔']
+        ],
+        color: [
+          ['面板底色', 'surface-container-high，悬停 surface-container-highest'],
+          ['标题与正文', 'on-surface 配 on-surface-variant']
+        ],
+        border: [
+          ['外框描边', '1px outline-variant 或 icon-border'],
+          ['键盘聚焦', '2px focus-visible:outline-dark-primary']
+        ],
+        a11y: '触发按钮声明 aria-expanded 与 aria-controls，折叠箭头图标标记 aria-hidden="true"。',
+        variants: ['accordion-single', 'accordion-single-collapsed', 'accordion-group']
+      },
+      dropdown_menu: {
+        summary: '浮层操作菜单，支持图标前缀、分隔线、危险操作项与二级子菜单展开，依赖浮窗阴影与轻描边脱离底层。',
+        geometry: [
+          ['浮层圆角', '32px，外层内边距 8px–12px（菜单胶囊项高 32px）'],
+          ['子菜单间距', '主浮层与子浮层横向留隙 4px–8px']
+        ],
+        color: [
+          ['菜单底板', 'surface-container-high + 浮窗阴影 0 4px 16px rgba(0,0,0,0.15)'],
+          ['悬停/子菜单激活', 'surface-container-highest 或 main 主色'],
+          ['危险项', 'text-dark-error 或 red 语义色']
+        ],
+        border: [
+          ['浮层外框', '1px outline-variant'],
+          ['内部分隔线', '1px outline-variant 或 icon-border'],
+          ['触发按钮', '1px icon-border，聚焦 2px outline-dark-primary']
+        ],
+        a11y: '使用 role="menu" 与 role="menuitem"，支持 Esc 关闭与上下方向键游走。',
+        variants: ['dropdown-menu-standard', 'dropdown-menu-with-icon', 'dropdown-menu-with-submenu', 'dropdown-menu-submenu-active']
+      },
+      table: {
+        summary: '结构化数据表格，依靠淡雅行线与悬停底色提升扫读效率，拒绝浓重网格框线。',
+        geometry: [
+          ['外框圆角', '32px（overflow-hidden 裁切内表）'],
+          ['单元格留白', '水平 12px–16px，垂直 10px–12px']
+        ],
+        color: [
+          ['表头底色', 'surface-container-high + label-sm/label-lg'],
+          ['选中行/悬停行', 'surface-container-highest 或 main 淡透明叠层']
+        ],
+        border: [
+          ['外框轮廓', '1px outline-variant'],
+          ['行间横线', '1px outline-variant/50（半透极细分隔，无多余竖线）']
+        ],
+        a11y: '表头使用 <th scope="col">，可勾选表格配备全选复选框与清晰的 aria-label。',
+        variants: ['table-standard', 'table-selectable']
+      },
+      settings_panel: {
+        summary: '综合场景范例：将侧栏分类、分组容器、开关、下拉选择、输入框与底部保存动作条有机整合。',
+        geometry: [
+          ['分组间距', '区块间 24px (gap-xl)，组内条目 12px–16px'],
+          ['控件对齐', '右侧操作控件统一 32px/40px 高度，与左侧说明居中对齐']
+        ],
+        color: [
+          ['底板阶梯', '页面 surface → 分组卡片 surface-container-high → 输入槽 surface-container-low'],
+          ['主保存按钮', 'bg-main + text-on-main']
+        ],
+        border: [
+          ['分组容器', '1px outline-variant 或 icon-border'],
+          ['条目分隔', '1px icon-border 轻量横线']
+        ],
+        a11y: '按钮文案使用 2–4 字明确动词短语（如“保存更改”“应用配置”），避免笼统“确定”。',
+        variants: ['settings-panel-default', 'settings-panel-form']
+      },
+      modal: {
+        summary: '模态弹窗、警示确认框与侧边抽屉，采用 32px 浮窗嵌套结构与深色遮罩，禁止使用高斯模糊以保流畅。',
+        geometry: [
+          ['浮窗结构', '外框 32px，内含标题栏 + 内容区（间距 4px，内容留白 16px）'],
+          ['遮罩阴影', '浮窗阴影 0 4px 16px rgba(0,0,0,0.15)，纯半透遮罩无 blur']
+        ],
+        color: [
+          ['标题栏', 'bg-main + text-on-main（警示弹窗可切 red 语义色）'],
+          ['正文容器', 'surface-container-high + on-surface']
+        ],
+        border: [
+          ['浮窗轮廓', '1px outline-variant'],
+          ['标题栏控制按钮', '1px icon-border 32px 圆角矩形']
+        ],
+        a11y: '必须具备 role="dialog"、aria-modal="true"、aria-labelledby，支持 Esc 关闭与焦点驻留。',
+        variants: ['modal-standard', 'modal-alert', 'modal-drawer']
+      },
+      tooltip: {
+        summary: '轻量悬停/触发提示气泡，包含简洁文本气泡与可关闭说明气泡，以高明度差浮层快速传达辅助释义。',
+        geometry: [
+          ['圆角与留白', '32px 胶囊（或紧凑 16px–24px），内边距 8px 12px'],
+          ['文字规格', 'label-sm 12px / 行高 16px']
+        ],
+        color: [
+          ['气泡底板', 'surface-container-highest + on-surface'],
+          ['阴影', '浮窗阴影 0 4px 16px rgba(0,0,0,0.15)']
+        ],
+        border: [
+          ['气泡轮廓', '1px outline-variant，在暗色底板上勾勒清晰边缘']
+        ],
+        a11y: '通过 aria-describedby 关联触发元素，键盘聚焦触发器时同步显现，Esc 可关闭。',
+        variants: ['tooltip-standard', 'tooltip-dismissible']
+      },
+      alert: {
+        summary: '页面行内状态横幅，承载信息、成功、警告与错误四类语义反馈，配色与文字成对协调。',
+        geometry: [
+          ['圆角规格', '32px，内边距 12px 16px，图标与正文间距 12px'],
+          ['图标大小', '20px 语义图标与 16px 正文等重对齐']
+        ],
+        color: [
+          ['信息 / 成功 / 警告 / 错误', '分别映射 blue / green / yellow / red 语义色族']
+        ],
+        border: [
+          ['语义描边', '1px 对应语义色 30%–40% 透明度或 outline-variant，柔和界定横幅']
+        ],
+        a11y: '错误与紧急提示使用 role="alert"，一般信息提示使用 role="status"。',
+        variants: ['alert-info', 'alert-success', 'alert-warning', 'alert-error']
+      },
+      toast: {
+        summary: '非阻塞式轻量通知条，悬浮于视图边角，汇报操作结果并在短暂驻留后自动退场。',
+        geometry: [
+          ['圆角规格', '32px 全胶囊，内边距 10px 16px，最大宽约 360px–420px'],
+          ['动效节奏', '进出场 300ms ease（常规浮层档）']
+        ],
+        color: [
+          ['默认通知', 'surface-container-highest + on-surface'],
+          ['成功 / 错误', '搭配 green / red 图标与状态色强调']
+        ],
+        border: [
+          ['外框描边', '1px outline-variant + 浮窗阴影 0 4px 16px rgba(0,0,0,0.15)']
+        ],
+        a11y: '挂载于 aria-live="polite" 区域，不抢夺当前输入焦点；提供手动关闭按钮时补全 aria-label。',
+        variants: ['toast-success', 'toast-default', 'toast-error']
+      },
+      progress: {
+        summary: '线性进度条、环形进度与旋转加载指示器，兼顾确定态百分比与不确定态等待反馈。',
+        geometry: [
+          ['线性轨道', '高度 6px–8px，全胶囊圆角'],
+          ['环形/加载圈', '直径 24px–48px，描边线宽 3px–4px，圆头端点']
+        ],
+        color: [
+          ['进度填充', '默认 bg-main，语义场景映射 green / yellow / red'],
+          ['底层轨道', 'surface-container-highest']
+        ],
+        border: [
+          ['轨道边界', '默认无外描边，依靠轨道与页面背景的明度阶梯区分']
+        ],
+        a11y: '使用 role="progressbar" 并动态维护 aria-valuenow / aria-valuemin / aria-valuemax。',
+        variants: ['progress-linear', 'progress-linear-semantic', 'progress-circular', 'progress-spinner']
+      },
+      skeleton: {
+        summary: '内容加载前的柔和骨架占位，包括头像圆点、文本条与卡片骨架，保持与真实组件一致的圆角与排布。',
+        geometry: [
+          ['占位形态', '头像 rounded-full；文本条全胶囊高 12px–16px；卡片外框 32px']
+        ],
+        color: [
+          ['骨架色块', 'surface-container-high / surface-container-highest 轻呼吸脉冲']
+        ],
+        border: [
+          ['卡片骨架外框', '1px icon-border 维持容器占位边界，内部色块无描边']
+        ],
+        a11y: '骨架区域标记 aria-hidden="true"，外层加载容器声明 aria-busy="true"。',
+        variants: ['skeleton-circle', 'skeleton-text', 'skeleton-card']
+      },
+      empty_state: {
+        summary: '无数据、检索无结果或异常缺省时的温和引导画面，避免冰冷空白，并给出清晰的下一步恢复按钮。',
+        geometry: [
+          ['容器留白', '大留白 32px (p-2xl)，居中纵向排布，元素间距 12px–16px'],
+          ['主图标', '32px–48px 展示图标包裹于柔和圆形或胶囊徽章中']
+        ],
+        color: [
+          ['底板', 'surface-container 或 surface-container-low'],
+          ['引导主操作', 'bg-main + text-on-main']
+        ],
+        border: [
+          ['空态容器', '1px dashed/solid outline-variant 或 icon-border，轻柔界定缺省区']
+        ],
+        a11y: '标题简明点出原因，按钮文案采用明确动词（如“清空筛选”“重新加载”）。',
+        variants: ['empty-state-default', 'empty-state-search', 'empty-state-error']
+      },
+      __screenshots__: {
+        summary: '此处收录 Stitch 导出的全部 15 张原始参考设计截图，点击任意卡片即可唤起大图灯箱对照检视。',
+        geometry: [
+          ['素材数量', '15 张 screen.png 原始导出图'],
+          ['查看方式', '网格缩略图 + 点击放大灯箱（Esc 退出）']
+        ],
+        color: [
+          ['对照用途', '核验各 HTML 还原页与原始视觉稿的色彩阶梯、留白及圆角是否一致']
+        ],
+        border: [
+          ['画廊卡片', '1px outline-variant，悬停提亮至 dark-primary']
+        ],
+        a11y: '支持键盘上下键切换回组件列表，灯箱内按 Esc 键快捷关闭。',
+        variants: ['15 × screen.png']
+      }
+    };
+
+    const SCREENSHOTS = [
+      'image_02eeaa.png',
+      'image_0e9a8a.png',
+      'image_25ffb3.png',
+      'image_5f566f.png',
+      'image_6ccbb7.png',
+      'image_73afc9.png',
+      'image_815d15.png',
+      'image_9a036b.png',
+      'image_a4eed8.png',
+      'image_ac8b1a.png',
+      'image_cb316e.png',
+      'image_d4614c.png',
+      'image_dc7c38.png',
+      'image_f307cd.png',
+      'image_fae837.png'
+    ];
+
+    const FLAT_ITEMS = GROUPS.flatMap(g => g.items);
+
+    const navScrollDom = document.getElementById('navScroll');
+    const searchInputDom = document.getElementById('searchInput');
+    const pageTitleDom = document.getElementById('pageTitle');
+    const pagePathDom = document.getElementById('pagePath');
+    const previewFrameDom = document.getElementById('previewFrame');
+    const galleryViewDom = document.getElementById('galleryView');
+    const galleryGridDom = document.getElementById('galleryGrid');
+    const viewportGroupDom = document.getElementById('viewportGroup');
+    const themeBtnDom = document.getElementById('themeBtn');
+    const specToggleBtnDom = document.getElementById('specToggleBtn');
+    const specPanelDom = document.getElementById('specPanel');
+    const tabComponentSpecDom = document.getElementById('tabComponentSpec');
+    const tabGlobalSpecDom = document.getElementById('tabGlobalSpec');
+    const specScrollDom = document.getElementById('specScroll');
+    const openRawLinkDom = document.getElementById('openRawLink');
+    const lightboxDom = document.getElementById('lightbox');
+    const lightboxImgDom = document.getElementById('lightboxImg');
+
+    let activeId = '';
+    let activeSpecTab = 'component';
+
+    const renderRows = (rows) => rows.map(([k, v]) => `
+      <div class="spec-row">
+        <span class="spec-key">${k}</span>
+        <span class="spec-val">${v}</span>
+      </div>
+    `).join('');
+
+    const renderSpecPanel = () => {
+      if (activeSpecTab === 'global') {
+        const isDark = document.documentElement.classList.contains('dark');
+        specScrollDom.innerHTML = `
+          <div class="spec-card">
+            <div class="spec-card-title">边框三原则（极简铁律） <span>${isDark ? '当前：暗色' : '当前：浅色'}</span></div>
+            <div class="spec-text">全站仅以下三类元素允许保留边框，其余卡片、分组、徽章、轨道与分隔区域一律无框，纯粹依靠表面明度阶梯拉开景深。</div>
+            <div class="swatch-list">
+              <div class="swatch-item">
+                <div class="swatch-dot" style="background: transparent; border: 2px solid var(--outline-variant);"></div>
+                <div class="swatch-info">
+                  <div class="swatch-name"><span>1. 窗体底座</span><span class="spec-code">${isDark ? '#4F4444' : '#D3C3C3'}</span></div>
+                  <div class="swatch-desc">顶级浮岛底座与独立浮窗外框，借由 1px 轻量边界托住整体轮廓。</div>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-dot" style="background: transparent; border: 2px solid var(--outline);"></div>
+                <div class="swatch-info">
+                  <div class="swatch-name"><span>2. 文本框 / 表单控件</span><span class="spec-code">${isDark ? '#857A73' : '#817474'}</span></div>
+                  <div class="swatch-desc">输入框、选择器、复选框与单选框默认描边，聚焦提亮至 primary，报错转向 error (${isDark ? '#FFB3B2' : '#904A4A'})。</div>
+                </div>
+              </div>
+              <div class="swatch-item">
+                <div class="swatch-dot" style="background: transparent; border: 2px solid var(--primary);"></div>
+                <div class="swatch-info">
+                  <div class="swatch-name"><span>3. 按钮 / 选定按钮</span><span class="spec-code">${isDark ? '#E3BDBE' : '#725556'}</span></div>
+                  <div class="swatch-desc">功能按钮、图标按钮及选定态胶囊按钮，悬停与选定态借由清晰边线锚定焦点。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-card">
+            <div class="spec-card-title">其余元素：一律无边框</div>
+            <div class="spec-kv">
+              ${renderRows([
+                ['信息卡片与分组', '无边框，依托 surface-low → high 明度差自然区分'],
+                ['轨道与标签容器', '无外框，依靠底色凹槽与 4px 嵌套留白成型'],
+                ['徽章与只读芯片', '无边框，借由语义色块或弱底色直接承载'],
+                ['列表与区块分隔', '无硬横线，优先借助间距与留白维持呼吸感']
+              ])}
+            </div>
+          </div>
+
+          <div class="spec-card">
+            <div class="spec-card-title">圆角与嵌套安全规则</div>
+            <div class="spec-kv">
+              ${renderRows([
+                ['全站圆角', '统一 32px（高度 ≤ 64px 自动钳位成胶囊）'],
+                ['同心嵌套', '圆角容器套圆角容器（如外框包标题栏）间距 4px'],
+                ['非同心内容', '内边距 ≥ 12px（规避 32px 圆角 9.37px 裁切区）'],
+                ['基础网格', '4px 步进：4 / 8 / 12 / 16 / 24 / 32px'],
+                ['控件高度', '28px 紧凑 · 32px 默认 · 40px 大 · 48px 触控']
+              ])}
+            </div>
+          </div>
+
+          <div class="spec-card">
+            <div class="spec-card-title">动效与景深约束</div>
+            <div class="spec-kv">
+              ${renderRows([
+                ['微动效', '200ms ease（悬停、胶囊、开关位移）'],
+                ['常规浮层', '300ms ease（菜单、弹窗、面板切换）'],
+                ['氛围过渡', '500ms ease（深浅主题平滑切换）'],
+                ['高斯模糊', '禁用 backdrop-filter: blur()，纯色半透遮罩']
+              ])}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const spec = COMPONENT_SPECS[activeId];
+      if (!spec) {
+        specScrollDom.innerHTML = '<div class="spec-card"><div class="spec-text">暂无该组件规范说明。</div></div>';
+        return;
+      }
+
+      specScrollDom.innerHTML = `
+        <div class="spec-card">
+          <div class="spec-card-title">组件定位</div>
+          <div class="spec-text">${spec.summary}</div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-card-title">尺寸与几何</div>
+          <div class="spec-kv">${renderRows(spec.geometry)}</div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-card-title">配色与表面</div>
+          <div class="spec-kv">${renderRows(spec.color)}</div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-card-title">描边与状态行为</div>
+          <div class="spec-kv">${renderRows(spec.border)}</div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-card-title">无障碍与交互要点</div>
+          <div class="spec-text">${spec.a11y}</div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-card-title">包含变体 <span>${spec.variants.length} 项</span></div>
+          <div class="tag-cloud">
+            ${spec.variants.map(v => `<span class="variant-chip">${v}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    };
+
+    const applyTheme = (isDark) => {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('light', !isDark);
+      themeBtnDom.textContent = isDark ? '切换浅色' : '切换深色';
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (_) {}
+      syncIframeTheme(isDark);
+      if (activeSpecTab === 'global') {
+        renderSpecPanel();
+      }
+    };
+
+    const syncIframeTheme = (isDark) => {
+      try {
+        const doc = previewFrameDom.contentDocument;
+        if (!doc || !doc.documentElement) return;
+        doc.documentElement.classList.toggle('dark', isDark);
+        doc.documentElement.classList.toggle('light', !isDark);
+        const innerToggle = doc.getElementById('capsule-master-theme-toggle');
+        if (innerToggle) {
+          innerToggle.style.display = 'none';
+        }
+      } catch (_) {}
+    };
+
+    const renderNav = (keyword = '') => {
+      const q = keyword.trim().toLowerCase();
+      navScrollDom.innerHTML = '';
+
+      GROUPS.forEach(group => {
+        const matched = group.items.filter(item =>
+          !q ||
+          item.zh.toLowerCase().includes(q) ||
+          item.en.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+        );
+        if (matched.length === 0) return;
+
+        const sectionDom = document.createElement('div');
+        sectionDom.className = 'nav-group';
+
+        const headingDom = document.createElement('div');
+        headingDom.className = 'nav-group-title';
+        headingDom.textContent = group.title;
+        sectionDom.appendChild(headingDom);
+
+        matched.forEach(item => {
+          const btnDom = document.createElement('button');
+          btnDom.type = 'button';
+          btnDom.className = 'nav-item' + (item.id === activeId ? ' active' : '');
+          btnDom.dataset.id = item.id;
+          btnDom.innerHTML = `<span>${item.zh}</span><span class="nav-item-en">${item.en}</span>`;
+          btnDom.addEventListener('click', () => selectItem(item.id, true));
+          sectionDom.appendChild(btnDom);
+        });
+
+        navScrollDom.appendChild(sectionDom);
+      });
+    };
+
+    const renderGallery = () => {
+      if (galleryGridDom.children.length > 0) return;
+      SCREENSHOTS.forEach(dir => {
+        const src = `./${dir}/screen.png`;
+        const cardDom = document.createElement('div');
+        cardDom.className = 'gallery-card';
+        cardDom.innerHTML = `<img src="${src}" alt="${dir}" loading="lazy"><div class="gallery-caption">${dir}/screen.png</div>`;
+        cardDom.addEventListener('click', () => {
+          lightboxImgDom.src = src;
+          lightboxDom.classList.add('open');
+        });
+        galleryGridDom.appendChild(cardDom);
+      });
+    };
+
+    const selectItem = (id, pushHash = false) => {
+      const target = FLAT_ITEMS.find(item => item.id === id) || FLAT_ITEMS[0];
+      activeId = target.id;
+      if (pushHash) {
+        location.hash = '#' + target.id;
+      }
+
+      pageTitleDom.textContent = `${target.zh} · ${target.en}`;
+
+      if (target.id === '__screenshots__') {
+        pagePathDom.textContent = '15 张原始参考图';
+        previewFrameDom.style.display = 'none';
+        galleryViewDom.classList.add('visible');
+        viewportGroupDom.style.display = 'none';
+        openRawLinkDom.style.display = 'none';
+        renderGallery();
+      } else {
+        pagePathDom.textContent = target.src.replace('./', '');
+        galleryViewDom.classList.remove('visible');
+        previewFrameDom.style.display = 'block';
+        viewportGroupDom.style.display = 'inline-flex';
+        openRawLinkDom.style.display = 'inline-flex';
+        openRawLinkDom.href = target.src;
+        previewFrameDom.src = target.src;
+      }
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === activeId);
+      });
+
+      renderSpecPanel();
+    };
+
+    previewFrameDom.addEventListener('load', () => {
+      syncIframeTheme(document.documentElement.classList.contains('dark'));
+    });
+
+    themeBtnDom.addEventListener('click', () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      applyTheme(nextDark);
+    });
+
+    specToggleBtnDom.addEventListener('click', () => {
+      const nextCollapsed = !specPanelDom.classList.contains('collapsed');
+      specPanelDom.classList.toggle('collapsed', nextCollapsed);
+      specToggleBtnDom.classList.toggle('is-on', !nextCollapsed);
+    });
+
+    tabComponentSpecDom.addEventListener('click', () => {
+      activeSpecTab = 'component';
+      tabComponentSpecDom.classList.add('active');
+      tabComponentSpecDom.setAttribute('aria-selected', 'true');
+      tabGlobalSpecDom.classList.remove('active');
+      tabGlobalSpecDom.setAttribute('aria-selected', 'false');
+      renderSpecPanel();
+    });
+
+    tabGlobalSpecDom.addEventListener('click', () => {
+      activeSpecTab = 'global';
+      tabGlobalSpecDom.classList.add('active');
+      tabGlobalSpecDom.setAttribute('aria-selected', 'true');
+      tabComponentSpecDom.classList.remove('active');
+      tabComponentSpecDom.setAttribute('aria-selected', 'false');
+      renderSpecPanel();
+    });
+
+    viewportGroupDom.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewportGroupDom.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const w = btn.dataset.width;
+        previewFrameDom.style.width = w;
+        previewFrameDom.classList.toggle('is-constrained', w !== '100%');
+      });
+    });
+
+    searchInputDom.addEventListener('input', (e) => {
+      renderNav(e.target.value);
+    });
+
+    lightboxDom.addEventListener('click', () => {
+      lightboxDom.classList.remove('open');
+      lightboxImgDom.src = '';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightboxDom.classList.contains('open')) {
+        lightboxDom.classList.remove('open');
+        return;
+      }
+      if (document.activeElement === searchInputDom) return;
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const idx = FLAT_ITEMS.findIndex(item => item.id === activeId);
+      if (idx === -1) return;
+      const nextIdx = e.key === 'ArrowDown'
+        ? (idx + 1) % FLAT_ITEMS.length
+        : (idx - 1 + FLAT_ITEMS.length) % FLAT_ITEMS.length;
+      selectItem(FLAT_ITEMS[nextIdx].id, true);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashId = location.hash.replace(/^#/, '');
+      if (hashId && hashId !== activeId) {
+        selectItem(hashId, false);
+      }
+    });
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+    })();
+    applyTheme(savedTheme !== 'light');
+    renderNav('');
+    const initId = location.hash.replace(/^#/, '') || 'button';
+    selectItem(initId, false);
+  </script>
+</body>
+</html>

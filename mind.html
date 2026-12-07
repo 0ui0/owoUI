@@ -1,0 +1,254 @@
+<style>
+  /* owoUI 暖灰粉棕 · 通用胶囊设计语言（浅色默认，自动跟随系统暗色） */
+  :root {
+    --g0: hsl(358 6% 99%);
+    --g1: hsl(358 6% 95%);
+    --g2: hsl(358 6% 92%);
+    --g3: hsl(358 6% 89%);
+    --g4: hsl(358 6% 85%);
+    --fg: hsl(358 14% 24%);
+    --fg-soft: hsla(358, 14%, 24%, 0.72);
+    --border: hsl(358 8% 76%);
+    --main: #927273;
+    --on-main: #2C1B1C;
+    --main-soft: hsla(358, 14%, 51%, 0.16);
+    --shadow-win: 0 0.4rem 1.6rem hsla(358, 12%, 10%, 0.15);
+    --shadow-card: 0 0.1rem 0.4rem hsla(358, 12%, 10%, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --g0: hsl(358 8% 20%);
+      --g1: hsl(358 8% 24%);
+      --g2: hsl(358 8% 28%);
+      --g3: hsl(358 8% 32%);
+      --g4: hsl(358 8% 36%);
+      --fg: hsl(358 18% 78%);
+      --fg-soft: hsla(358, 18%, 78%, 0.74);
+      --border: hsl(358 8% 42%);
+      --main-soft: hsla(358, 14%, 51%, 0.24);
+    }
+  }
+  html { box-sizing: border-box; font-size: 10px; }
+  *, *::before, *::after { box-sizing: inherit; }
+  body {
+    margin: 0;
+    padding: 2.4rem 1.6rem 4.8rem;
+    background: var(--g0);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 1.6rem;
+    line-height: 2.4rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 多子容器圆角外框：严格遵循 1.2rem 多子容器嵌套铁律，彻底避开 32px 圆角不平行空隙 */
+  n-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    max-width: 96rem;
+    margin: 0 auto 2.4rem;
+    padding: 1.2rem;
+    border-radius: 3.2rem;
+    background: var(--g1);
+    border: 0.1rem solid var(--border);
+    box-shadow: var(--shadow-win);
+  }
+  /* 粉棕胶囊标题栏 */
+  n-time {
+    display: flex;
+    align-items: center;
+    height: 3.6rem;
+    padding: 0 1.6rem;
+    border-radius: 3.2rem;
+    background: var(--main);
+    color: var(--on-main);
+    font-size: 1.6rem;
+    line-height: 2rem;
+    font-weight: 600;
+  }
+  /* 内容区块：直接包文本取 1.6rem，多子容器取 1.2rem */
+  n-mem, n-tasks, n-graph {
+    display: block;
+    padding: 1.6rem;
+    border-radius: 3.2rem;
+    background: var(--g2);
+    color: var(--fg);
+  }
+  n-tasks {
+    background: var(--main-soft);
+    font-weight: 500;
+  }
+  n-ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.2rem;
+    border-radius: 3.2rem;
+    background: var(--g2);
+  }
+  n-li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.2rem 1.6rem;
+    border-radius: 3.2rem;
+    background: var(--g3);
+    box-shadow: var(--shadow-card);
+    font-weight: 500;
+  }
+  n-focus {
+    display: block;
+    padding: 1.2rem 1.6rem;
+    border-radius: 3.2rem;
+    background: var(--g4);
+    color: var(--fg-soft);
+    font-family: "Spline Sans Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 1.2rem;
+    line-height: 1.8rem;
+    font-weight: 400;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  n-graph {
+    background: var(--g3);
+    font-family: "Spline Sans Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 1.2rem;
+    line-height: 1.8rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+</style>
+
+
+
+<n-main>
+  <n-time>[时间:2026/12/06 22:02:00]</n-time>
+  <n-mem>[记忆：完成 owoUI 第一阶段全站规范体检、ui.md 内部五处矛盾消弭、单行控件纯整数定高体系落定、深浅主题五档灰阶与基准色混色重构、Select 迷你窗口改造，以及第二阶段上半场 5 个核心原子基建组件（Surface、Divider、Avatar、Tag、FormItem）和预览站外壳换装。项目位于 /Users/lambda/Downloads/stitch_mithril_ui_design_system/owoUI/，唯一权威设计规范为 /Users/lambda/Downloads/stitch_mithril_ui_design_system/ui.md，本地 Hapi 静态预览服务运行在 http://127.0.0.1:9502（启动命令 /usr/local/bin/node /Users/lambda/Downloads/stitch_mithril_ui_design_system/owoUI/serve.js），按钮尺寸对比工具页位于 http://127.0.0.1:9502/button_compare.html。已最终拍板的设计铁律包括：1) 全站 100% 内联 style、零 CSS class、m("", ...) 写法、垂直排版、废弃文件归档至 _deprecated/ 绝不删除；2) 色彩全由 colorTable 11 个基础语义色及同色相派生方法驱动，零裸 hex / rgb / rgba，组件内禁止 .with({ hue })，浅色默认并支持暗色动态切换；3) 五档灰阶 grayscale(0..4) 浅色 96→84（步进 3）、暗色 20→36（步进 4、饱和度上限 8%，对齐旧版 pureOwOUI 通透炭灰），前景色 front() 宁可适度克制对比度也要保留同族基准色混色韵味（暗底字色 72%–80%，封顶 86%，饱和度 18%–34%）；4) index.html 全局设定 html { box-sizing: border-box; font-size: 10px; } 与 *, *::before, *::after { box-sizing: inherit; } 杜绝跨标签盒模型差 2px；5) 全站唯一 32px（getSize(8)）圆角（正圆头像与圆形按钮 50%），两档标准投影（0 1px 4px / 0.08 与 0 4px 16px / 0.15），零 backdrop-filter，零 border: "none"；6) 边框三原则：仅窗口底座、按钮、表单控件使用 1px（getSize(0.25)）物理 border，普通布局面板不加边框，聚焦/展开/卡片选中/报错态在 1px 同色边框上叠加 1px 同色 inset box-shadow 呈现零跳动纯 2px 描边；7) 圆角容器三档嵌套内边距：单子容器同心嵌套（含浮窗与菜单外壳例外）0.4rem（k=1）、多子容器嵌套 1.2rem（k=3）、直接包裹文本与单行输入水平安全区 1.6rem（k=4）；8) 单行交互控件严格纯整数定高：mini 24px（k=6, 字 12px, 左右 8px）、small 32px（k=8, 字 12px, 左右 12px）、medium 36px（k=9, 字 16px, 左右 16px，按钮/输入框/下拉选择/色盘触发器统一齐平）、large 44px（k=11, 字 16px, 左右 24px），多行容器与弹窗内容区保持自然撑高；9) 所有弹出层一律使用窗口实现，DropdownMenu 与 Select 均采用 Card variant="mini"/"window"，禁用浏览器原生 select 下拉，Modal 确认/关闭统一放在顶部标题栏；10) 预览站 Layout.js 外层 level 0、左栏 level 2（宽 68 模数、无边框、主色条 level 1）、右栏 level 1（无边框、pageBase 分组卡片 level 2）。]</n-mem>
+  <n-tasks>[总任务：1.全站既有25组件规范巡检与ui.md矛盾消弭(已执行) 2.单行控件纯整数定高与零跳动2px聚焦改造(已执行) 3.暗色五档灰阶与基准色混色重构(已执行) 4.Select迷你窗口化与侧栏五大分组消歧义(已执行) 5.补齐5个核心原子基建并换装预览站外壳(已执行) 6.第二阶段下半场：补齐表单家族Textarea/InputNumber/Dropzone/InputField密码显隐与日历Calendar/DateTimeInput(待执行) 7.第三阶段：打造ElementUI风格文档基座DemoBlock(用法+中文实时CSS样式翻译+fetch真实源码)+ApiTable参数表(待执行) 8.第四阶段：先做Button标杆文档页验收再分批铺设全站约35个组件文档页(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[任务1/5:全站规范巡检、定高体系与零跳动聚焦]
+      <n-focus>[关注1:文件owoUI/src/core/newColor.js,核心改动|>grayscale暗色20→36步进4饱和度上限8%;front()亮色候选l:72-80封顶86、s:18-34保留基准色混色<|,调查情况:旧版pureOwOUI侧栏l=33.3%/Surface l=29.2%，现版原10-22%触发l<25跳93%惨白,执行结果:已修改并通过node --check]</n-focus>
+      <n-focus>[关注2:文件owoUI/index.html及Button.js/InputField.js/Select.js/Radio.js/ColorPicker.js/Checkbox.js/Alert.js/Markdown.js/Slider.js/Badge.js/Toggle.js/Skeleton.js/Card.js/Progress.js,核心改动|>全局html border-box;单行控件定高24/32/36/44px;1px border+1px inset box-shadow零跳动2px框;清除border:none与残余小数间距<|,执行结果:全站89个JS文件全部ALL_SYNTAX_OK且零违规]</n-focus>
+      <n-focus>[关注3:文件stitch_mithril_ui_design_system/ui.md,核心改动|>消除暗色优先、2px抖动边框、mono-md 14px、输入框40px定高、硬编码#393432五处矛盾，写入全局border-box与36px单行定高标准<|,执行结果:已同步落定]</n-focus>
+    </n-li>
+    <n-li>[任务2/5:Select迷你窗口化与五大侧栏分组]
+      <n-focus>[关注1:文件owoUI/src/view/common/select/Select.js及src/view/select/select.js,核心改动|>移除原生select下拉，弹出菜单改为Card variant="mini"迷你窗口，36px定高选项+check选中图标<|,执行结果:已修改并通过node --check]</n-focus>
+      <n-focus>[关注2:文件owoUI/src/main.js及src/view/button/button.js,核心改动|>侧栏重整为基础与原子/表单与输入/数据展示/容器与导航/浮层与反馈五组，按钮与标签→按钮、卡片与浮窗→卡片与窗口、胶囊选择器→下拉选择、胶囊标签页→标签页<|,执行结果:已修改并通过node --check]</n-focus>
+    </n-li>
+    <n-li>[任务3/5:新增5个核心原子基建与预览壳换装]
+      <n-focus>[关注1:新建公共组件|>src/view/common/surface/Surface.js、divider/Divider.js、avatar/Avatar.js、tag/Tag.js(默认solid+closable)、formItem/FormItem.js<|及对应5个预览页,执行结果:已全部挂载至main.js并修复tag.js keyed混用报错]</n-focus>
+      <n-focus>[关注2:文件owoUI/src/view/demo/Layout.js及src/view/pageBase.js,核心改动|>改用Surface/Avatar/Divider，去掉左右栏非窗口底座边框，左栏level 2(宽68模数)右栏level 1错开灰阶，修复主色与导航折行<|,执行结果:已通过node --check]</n-focus>
+    </n-li>
+    <n-li>[任务4/5:待执行—第二阶段下半场表单家族与日历]
+      <n-focus>[关注1:计划新建组件|>Textarea(32px圆角/1.6rem全向内边距/字数统计/自动增高)、InputNumber(36px定高步进)、Dropzone(拖拽上传)、InputField扩展type="password"显隐、Calendar(数据展示组月视图单选/范围)、DateTimeInput(36px触发器+Card mini内嵌Calendar)<|,可选待确认:Rate与Transfer]</n-focus>
+    </n-li>
+    <n-li>[任务5/5:待执行—第三/四阶段ElementUI风格文档站]
+      <n-focus>[关注1:文档基座计划|>新建DemoBlock折叠抽屉(三视图：Mithril用法+实时读取DOM自动中文翻译CSS样式支持点选检视+fetch本地common组件真实源码)与ApiTable参数表(复用Table)，先做Button标杆页验收再铺全站<|]</n-focus>
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI (30 公共组件 / 29 预览页 / 89 JS 全部 SYNTAX_OK)
+├── core/
+│   ├── size.js (4px 网格 getSize(整数))
+│   ├── newColor.js (五档灰阶 浅96-84/暗20-36 + 基准色混色 front)
+│   └── colorTable.js (11 语义色 + isLight 自动同步)
+├── view/demo/Layout.js (外0 / 左2无框 / 右1无框) & pageBase.js (Surface level2)
+├── [基础与原子] Surface · Divider · Typography · Button · Icon
+├── [表单与输入] FormItem · InputField · Select(Card mini) · Checkbox · Radio · Toggle · Slider · ColorPicker
+│   └── [待补] Textarea · InputNumber · Dropzone · InputField(password) · DateTimeInput
+├── [数据展示] Avatar · Tag · Badge · Table · Markdown
+│   └── [待补] Calendar
+├── [容器与导航] Card · Tabs · Accordion · DropdownMenu · SettingsPanel
+├── [浮层与反馈] Modal · Tooltip · Alert · Toast · Progress · Skeleton · EmptyState
+└── [待建文档基座] DemoBlock(用法 / 实时中文CSS / fetch真实源码) + ApiTable → Button标杆页 → 全站铺设
+  </n-graph>
+</n-main>
+
+<n-main>
+  <n-time>[时间:2026/12/06 22:36:00]</n-time>
+  <n-mem>[记忆：完成两项收尾工作：1) 经过多轮浅色对比度实测，最终确立浅色五档灰阶为外浅内微深均匀阶梯 [99, 95, 92, 89, 85]（饱和度上限 6%），保留窗口协调感同时各层对比清晰不脏；2) 确认仅由 Surface 开放 style 覆盖、不新增多余 Stack 布局算子，并一口气完成全站 13 个既有复合组件的彻底原子化重构，使复合组件内部底板、按钮、分割线、表单项标签/报错、圆形图标徽章统一由 Surface、Button、Divider、FormItem、Avatar 拼装而成。]</n-mem>
+  <n-tasks>[总任务：1.浅色五档灰阶定稿99/95/92/89/85(已执行) 2.全站13个复合组件原子化重构(已执行) 3.下一步：第二阶段下半场补齐表单家族Textarea/InputNumber/Dropzone/InputField密码显隐与日历Calendar/DateTimeInput(待执行) 4.第三阶段：ElementUI风格文档基座DemoBlock+ApiTable(待执行) 5.第四阶段：Button标杆页验收并全站铺设(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[任务1/2:浅色五档灰阶调优]
+      <n-focus>[关注1:文件owoUI/src/core/newColor.js与owoUI/mind.html,核心改动|>lightTable=[99,95,92,89,85]且maxS=6,darkTable=[20,24,28,32,36]且maxS=8<|,执行结果:已通过node --check]</n-focus>
+    </n-li>
+    <n-li>[任务2/2:全站13个复合组件原子化重构]
+      <n-focus>[关注1:已重构组件清单|>Card.js(window/mini/card外壳与标题栏/内容区全改Surface、菜单键改Button)、Alert.js(Surface+Button)、DropdownMenu.js(内部分割线改Divider)、Accordion.js(Surface)、EmptyState.js(Surface+Avatar+Button)、Toast.js(Surface+Button)、Tooltip.js(Surface+Button)、Tabs.js(Surface轨道+Button胶囊)、Select.js(FormItem+Card mini+Button选项)、InputField.js(label/error委托FormItem)、Markdown.js(Surface+Divider)、Table.js(Surface)、ColorPicker.js(Surface内嵌与读数条)<|,执行结果:全站89个JS文件全部ALL_SYNTAX_OK，顺带清零残余小数图标尺寸]</n-focus>
+    </n-li>
+  </n-ul>
+  <n-graph>
+原子组合层级（已全站落地）：
+  原子层：Surface(唯一开放style覆盖) · Button · Icon · Divider · Avatar · Tag · Badge · FormItem · Typography
+     ↓ 组合拼装
+  复合层：Card · Modal · Select · InputField · DropdownMenu · Tabs · Accordion · Alert · Toast · Tooltip · EmptyState · Table · Markdown · ColorPicker
+     ↓ 下一步扩展
+  待建层：Textarea · InputNumber · Dropzone · Calendar · DateTimeInput → DemoBlock + ApiTable 文档站
+  </n-graph>
+</n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/07 09:16:00]</n-time>
+  <n-mem>[记忆：完成 owoUI 第二阶段下半场全部 6 项核心组件落地与路由挂载（不含可选的 Rate/Transfer）。全过程严格对齐 ui.md（32px 统一圆角、4px 整数网格、36px 单行定高、三档嵌套内边距、零跳动 2px 聚焦/报错描边、2-4 字明确按钮文案、Spline Sans Mono 等宽读数）与 owodesign_guide/SKILL.md 的 Mithril 垂直化内联编码规范（零 CSS class、style 内嵌、m("", ...) 简写、原子组合）。现全站共 35 个公共组件、34 个预览页，src/ 下 99 个 JS 文件全部通过 node --check 校验。]</n-mem>
+  <n-tasks>[总任务：1.InputField 密码显隐扩展与预览页修正(已执行) 2.新建 Textarea 多行文本域与预览页(已执行) 3.新建 InputNumber 数字步进框与预览页(已执行) 4.新建 Dropzone 拖拽上传区与预览页(已执行) 5.新建 Calendar 月视图日历与预览页(已执行) 6.新建 DateTimeInput 日期时间选择器与预览页(已执行) 7.main.js 侧栏与路由挂载(已执行) 8.下一步—第三阶段：打造 ElementUI 风格文档基座 DemoBlock(用法+实时中文CSS翻译+fetch真实源码)+ApiTable(待执行) 9.下一步—第四阶段：Button 标杆文档页验收并全站铺设(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[任务1/3:表单输入类组件]
+      <n-focus>[关注1:更新 InputField.js/inputField.js/inputFieldData.js|>新增 type="password" 与圆形 mini Button 显隐切换，透传 required/hint/extra，修正副标题 40px->36px<|]
+      <n-focus>[关注2:新建 Textarea.js/textarea.js|>32px 圆角、1.6rem 全向内边距、Spline Sans Mono 字数统计、autoResize 自动增高、零跳动 2px 描边<|]
+      <n-focus>[关注3:新建 InputNumber.js/inputNumber.js|>36px 定高胶囊框 + 圆形 mini 加减 Button、键盘上下步进、边界自动禁用与浮点精度防漂移<|]
+    </n-li>
+    <n-li>[任务2/3:上传与日历类组件]
+      <n-focus>[关注1:新建 Dropzone.js/dropzone.js|>Surface 虚线/实线零跳动拖拽高亮、maxSizeBytes 校验、已选文件清单与快捷移除<|]
+      <n-focus>[关注2:新建 Calendar.js/calendar.js|>归入数据展示组，Surface + Button 原子拼装 6x7 网格，支持 single/range、翻月、回到今天、minDate/maxDate 禁用<|]
+      <n-focus>[关注3:新建 DateTimeInput.js/dateTimeInput.js|>36px 触发器 + Card(mini) 迷你窗口内嵌 Calendar，datetime 模式复用 Divider + InputNumber 时分步进，按钮文案用"清空选择/应用时间"<|]
+    </n-li>
+    <n-li>[任务3/3:路由挂载与语法校验]
+      <n-focus>[关注1:更新 src/main.js|>表单与输入组追加 textarea/inputNumber/dateTimeInput/dropzone，数据展示组追加 calendar<|,执行结果:src/ 下 99 个 JS 文件 ALL_SYNTAX_OK]</n-focus>
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI (35 公共组件 / 34 预览页 / 99 JS 全部 ALL_SYNTAX_OK)
+├── [表单与输入] FormItem · InputField(含password显隐) · Textarea · InputNumber · Select · DateTimeInput · Dropzone · Checkbox · Radio · Toggle · Slider · ColorPicker
+├── [数据展示] Avatar · Tag · Badge · Table · Calendar(单选/范围) · Markdown
+└── [下一步] 第三阶段 DemoBlock(Mithril用法 / 实时中文CSS检视 / fetch源码) + ApiTable → 第四阶段 Button 标杆页验收与全站铺设
+  </n-graph>
+</n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/07 17:25:00]</n-time>
+  <n-mem>[记忆：完成 owoUI 色彩引擎、五档灰阶阶梯、三原则描边阴影体系、全站前景色与背景色严格配对审计、以及全屏巨型大窗体双栏布局改造。全过程严格对齐 coding_guide/SKILL.md、owodesign_guide/SKILL.md（仅采用 Mithril 规范：禁止为 style 创建独立变量、嵌入式编写、对象属性垂直换行、零 CSS 类名、零跨层导出视图工具函数）及 ui.md。当前项目仓库地址：https://github.com/0ui0/owoUI.git，所有改动与 mind.html 同步推送至 GitHub。]</n-mem>
+  <n-tasks>[总任务：1.统一 newColor.js 五档灰阶步距为 8 并支持浅/暗独立实时反转（暗色默认反转 46→14、浅色默认正向 66→98）(已执行) 2.修正 newColor.shadow()/border()/front() 深浅模式光学算法(已执行) 3.落地三原则描边容器阴影体系：仅窗体底座、描边按钮、输入控件与凹轨施加 8px/0.3 透明度同色相阴影，普通卡片与 Toast/Tooltip 不加阴影(已执行) 4.全站审计并严格落实「前景色与背景色必须配对」铁律，透明控件统一 inherit/currentColor，Card(mini) 内容区统一 level 2，DropdownMenu 悬停逐级升至 level 3(已执行) 5.将整页改造为全屏巨型 Card(window, fill: true) 左右双栏结构并移除 pageBase group() 多余 level 3 外壳消除撞色(已执行) 6.记录 mind.html 并同步提交推送至 https://github.com/0ui0/owoUI.git(进行中)]</n-tasks>
+  <n-ul>
+    <n-li>[任务1/4:核心色彩引擎 newColor.js 光学定型]
+      <n-focus>[关注1:src/core/newColor.js|>五档灰阶等距步距 8：浅色 lightReverse=false 默认 [66,74,82,90,98]（反转 [98,90,82,74,66]），暗色 darkReverse=true 默认 [46,38,30,22,14]（正向 [14,22,30,38,46]），shift 亮暖 45°/暗冷 240° 偏转随反转自动镜像<|]
+      <n-focus>[关注2:src/core/newColor.js shadow()/border()/front()|>shadow() 浅色 l*0.4、暗色 Math.min(4, l*0.1) 返回纯色；border() 低饱和保护扩至 s<=12||l>80||l<48 防暗色泛黄，暗色 border(true) 改深色收边 Math.max(4, l-22)，border(false) 温和 l+10；front() 亮色候选上限放宽至 90%（外推封顶 92%）防暗色 46% 翻黑字，main(51.4%) 仍维持深紫棕字<|]
+    </n-li>
+    <n-li>[任务2/4:三原则描边阴影体系与 Mithril 编写红线]
+      <n-focus>[关注1:严守架构红线|>禁止在 Surface.js 等视图组件导出工具函数（如 getShadow）；禁止组件层自写 isLight 亮暗灰阶分叉；禁止给 style 建独立变量或多余阴影临时变量，全部嵌入式写在 style 对象内<|]
+      <n-focus>[关注2:Surface.js 与三原则阴影|>Surface 的 shadow 改为布尔值（默认 false），开启时嵌入 boxShadow: "0 0 " + size.getSize(2) + "rem " + base.shadow().alpha(0.3).toHsl()；全站仅真窗体底座（Card window/mini 与 surface.js 窗体示例）开启 shadow: true，已清除 Markdown/ColorPicker(inline)/Card(mini标题栏)/Toast/Tooltip/普通卡片上的多余阴影<|]
+      <n-focus>[关注3:按钮与输入控件阴影|>Button 描边可用态嵌入 0 0 getSize(2)rem color.shadow().alpha(0.3) 且按压收平，InputNumber 左右圆钮改为 color:"main" 实底压边；9 个输入/选择/勾选控件回归顶层 level 4 并与 Toggle/Slider 凹轨统一嵌入顶光偏下内阴影 inset 0 getSize(0.5)rem getSize(2)rem 自身底色.shadow().alpha(0.3)（聚焦/报错叠加 1px 高亮内环，禁用为 none）<|]
+    </n-li>
+    <n-li>[任务3/4:全站前景色与背景色严格配对与逐级递增]
+      <n-focus>[关注1:全站 17 文件前景配对清查|>有底色元素必须配自身背景色 .front()；透明控件（FormItem/Toggle/Slider/Progress/Checkbox/Radio/ColorPicker标签/Typography/Divider/Button(ghost gray)/pageBase/Layout/card.js/dropdownMenu.js）全部改为 color:"inherit"（Divider 线条用 currentColor+opacity:0.16，副文案用 opacity 降权），彻底清零跨层硬编码 grayscale(2/0).front()<|]
+      <n-focus>[关注2:窗体与菜单层级对齐|>Card(mini) 内容区从 level 3 改为 level 2，与 Card(window) 统一为 1→2 逐级递增；DropdownMenu 悬停改为升 1 档至 grayscale(3) 且同步切换 hoverTone.front()，Card 交互悬停同步切色<|]
+    </n-li>
+    <n-li>[任务4/4:整页巨型大窗体双栏结构]
+      <n-focus>[关注1:Card.js / Layout.js / pageBase.js / main.js|>Card(window) 新增 fill 布尔属性撑满视口；Layout.js 整页包入巨型 Card(window, fill:true)，窗体内容底 level 2 内置左栏导航卡 level 3（含 level 4 主色/色相/灰阶正向反转三组实时切换条）与右栏滚动区；pageBase.js 的 group() 移除冗余 Surface(level:3) 夹层改用 Divider 分隔，根治全站 level 3 组件（Tabs/Card/Calendar/Table/Markdown/Accordion/EmptyState/Skeleton/Surface）容器背景撞色消失问题<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI 定型架构与铁律网点图（五档灰阶 5 萝卜 5 坑 · 严禁套娃与跨层错配）：
+  level 0 [浅66% / 暗46%]：视口桌面画布
+    └── level 1 [浅74% / 暗38%]：巨型大窗体底座 Card(window/mini, bordered:true, shadow:true) + 窄凹轨
+          └── level 2 [浅82% / 暗30%]：窗体内容底板（承载页面标题、Divider 分组区隔、DropdownMenu 列表）
+                └── level 3 [浅90% / 暗22%]：左侧导航卡 & 全站实体组件卡片（Tabs/Card/Calendar/Table/Markdown/Accordion/EmptyState/Skeleton）& 菜单悬停
+                      └── level 4 [浅98% / 暗14%]：顶层输入槽（浅洁白纸槽 / 暗深可可凹槽 + 顶光偏下内阴影）、左栏主题控制条、代码块、悬停高亮
+
+硬铁律（清上下文必读）：
+  1. 分层：core/(newColor/colorTable/size) 与 view/common/ 严格隔离，视图组件禁导工具函数
+  2. Mithril：零 CSS class、禁为 style 建独立变量、嵌入式编写、对象属性垂直换行、m("", ...) 简写
+  3. 配对：有底色必用自身 .front()，无底色透明组件必用 inherit / currentColor，禁跨层硬编码 .front() 与组件层 isLight 分叉
+  4. 阴影三原则：仅 窗体底座(Surface shadow:true) / 描边按钮 / 输入控件与凹轨 加 8px(getSize(2)) alpha(0.3) 自身 .shadow() 阴影；普通卡片/Toast/Tooltip/标题栏不加阴影
+  </n-graph>
+</n-main>
