@@ -252,3 +252,24 @@ owoUI 定型架构与铁律网点图（五档灰阶 5 萝卜 5 坑 · 严禁套�
   4. 阴影三原则：仅 窗体底座(Surface shadow:true) / 描边按钮 / 输入控件与凹轨 加 8px(getSize(2)) alpha(0.3) 自身 .shadow() 阴影；普通卡片/Toast/Tooltip/标题栏不加阴影
   </n-graph>
 </n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/07 18:10:00]</n-time>
+  <n-mem>[记忆：根据啦沐达要求，结合 preview/1.png~4.png、设计说明.md 与 ui.md 编写仓库根目录 README.md，并配置 GitHub Pages 零构建在线预览站点（https://0ui0.github.io/owoUI/）。全站 index.html 与 src/ 均采用相对路径与 Hash 路由（#），且 vendor/mithril.js（66KB）已随仓库同源分发，无需切换外部 CDN，直接兼容 GitHub Pages /owoUI/ 子路径部署。]</n-mem>
+  <n-tasks>[总任务：1.核查 index.html/vendor/mithril.js 与 src/ 静态资源路径兼容性(已执行) 2.通读设计说明.md、ui.md 与 src/main.js 编写 README.md（含4张实机预览图、核心设计理念与35组件清单）(已执行) 3.新增 .nojekyll 与 .github/workflows/pages.yml 实现 GitHub Pages 静态自动部署(已执行) 4.追加 mind.html 并提交推送至 https://github.com/0ui0/owoUI.git main 分支(进行中)]</n-tasks>
+  <n-ul>
+    <n-li>[任务1/3:README.md 编写]
+      <n-focus>[关注1:README.md|>涵盖在线预览链接（https://0ui0.github.io/owoUI/）、preview/1~4.png 四图 2x2 画廊（浅粉棕/暗粉棕/浅雾霾蓝/暗雾霾蓝）、newColor 颜色对象与 colorTable 单表换肤、五档灰阶与实时反转、getSize 4px 栅格与 32px 圆角三档内边距、边框阴影三原则、8档排版标尺、iOS 表单组与统一窗体体系、5 大类 34 展示页清单及快速开始<|]
+    </n-li>
+    <n-li>[任务2/3:GitHub Pages 零构建预览配置]
+      <n-focus>[关注1:.nojekyll & .github/workflows/pages.yml|>关闭 Jekyll 过滤；推送 main 时自动将 index.html、.nojekyll、vendor/、src/、preview/ 组装至 _site/ 并通过 actions/deploy-pages@v4 发布，保持同源 ./vendor/mithril.js 加载不依赖第三方 CDN<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+GitHub Pages 部署链路：
+  push main → .github/workflows/pages.yml → 组装 _site/(index.html + .nojekyll + vendor/ + src/ + preview/) → https://0ui0.github.io/owoUI/
+  └── 入口 index.html → 相对路径 ./vendor/mithril.js + ./src/main.js（Hash 路由 #/surface 等 34 页）→ 零构建直接预览
+  </n-graph>
+</n-main>
+
