@@ -25,6 +25,7 @@ export default {
       onclick = null,
       bodyPadding = 4,
       fill = false,
+      style = {},
       ext = {}
     } = vnode.attrs
 
@@ -418,7 +419,8 @@ export default {
           flexDirection: "column",
           gap: "" + size.getSize(2) + "rem",
           cursor: interactive ? "pointer" : "default",
-          transition: "background-color 200ms ease"
+          transition: "background-color 200ms ease",
+          ...style
         },
         ext: {
           onpointerenter: event => {

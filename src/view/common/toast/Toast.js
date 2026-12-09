@@ -4,13 +4,13 @@ import Surface from "../surface/Surface.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
-const ICON_BY_TYPE = {
+const iconByType = {
   success: "check_circle",
   default: "info",
   error: "error"
 }
 
-const COLOR_BY_TYPE = {
+const colorByType = {
   success: "green",
   default: "blue",
   error: "red"
@@ -26,8 +26,8 @@ export default {
       ext = {}
     } = vnode.attrs
 
-    const accent = getColor(COLOR_BY_TYPE[type] || "blue")
-    const iconName = ICON_BY_TYPE[type] || "info"
+    const accent = getColor(colorByType[type] || "blue")
+    const iconName = iconByType[type] || "info"
 
     return m(Surface,
       {

@@ -1,9 +1,9 @@
 import size from "../../core/size.js"
 import Tag from "../common/tag/Tag.js"
 import Button from "../common/button/Button.js"
-import { COLOR_NAMES, group, pageShell } from "../pageBase.js"
+import { colorNames, group, pageShell } from "../pageBase.js"
 
-const INITIAL_TAGS = [
+const initialTags = [
   { id: "ui", label: "胶囊规范", color: "main", icon: "palette" },
   { id: "mithril", label: "Mithril.js", color: "blue", icon: "code" },
   { id: "grid", label: "4px 整数网格", color: "green", icon: "grid_4x4" },
@@ -12,7 +12,7 @@ const INITIAL_TAGS = [
 ]
 
 export default () => {
-  let activeTags = INITIAL_TAGS.slice()
+  let activeTags = initialTags.slice()
   let selectedId = "ui"
 
   return {
@@ -62,13 +62,13 @@ export default () => {
                     item.label
                   ))
                 ),
-                activeTags.length < INITIAL_TAGS.length
+                activeTags.length < initialTags.length
                   ? m(Button,
                     {
                       size: "mini",
                       variant: "soft",
                       color: "gray",
-                      onclick: () => { activeTags = INITIAL_TAGS.slice() }
+                      onclick: () => { activeTags = initialTags.slice() }
                     },
                     "恢复全部"
                   )
@@ -83,11 +83,11 @@ export default () => {
           [
             m("",
               { style: { display: "flex", flexWrap: "wrap", gap: "" + size.getSize(2) + "rem" } },
-              COLOR_NAMES.map(name => m(Tag, { color: name, variant: "solid" }, name))
+              colorNames.map(name => m(Tag, { color: name, variant: "solid" }, name))
             ),
             m("",
               { style: { display: "flex", flexWrap: "wrap", gap: "" + size.getSize(2) + "rem" } },
-              COLOR_NAMES.map(name => m(Tag, { color: name, variant: "soft" }, name))
+              colorNames.map(name => m(Tag, { color: name, variant: "soft" }, name))
             )
           ]
         )

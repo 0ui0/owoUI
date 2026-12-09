@@ -1,143 +1,109 @@
-import size from "../../../core/size.js"
+import { getSize } from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
-// 单选组组件：支持纵排、横排与卡片式单选三类变体
+import { ensureStyleRule } from "../../../core/styleSheet.js"
+
+// 单选框原生原子：严格单层原生 <input type="radio">，配文或卡片外框通过 GlueLabel 组合；事件 100% 沿用原生 Event 签名
 export default {
-  view: vnode => {
+  view(vnode) {
     const {
-      options = [],
+      checked,
+      defaultChecked = false,
+      name = "",
       value = "",
-      direction = "vertical",
-      card = false,
+      error = false,
+      disabled = false,
       color = "main",
       onchange = null,
+      onfocus = null,
+      onblur = null,
+      style = {},
       ext = {}
     } = vnode.attrs
 
-    const mainTone = getColor(color)
-    const dotBase = getColor("main").grayscale(4)
-    const cardBase = getColor("main").grayscale(3)
+    if (ext && ext.style) {
+      console.warn("[owoUI Radio] 请勿在 ext 中传入 style，请使用声明式接口（内部组合请用 attrs.style）")
+    }
 
-    return m("",
+    const dotBase = getColor("main").grayscale(4)
+    const activeTone = error
+      ? getColor("red")
+      : typeof color === "object"
+        ? color
+        : getColor(color)
+
+    return m(
+      "input",
       {
-        role: "radiogroup",
+        type: "radio",
+        disabled,
+        "data-owo-radio": "",
+        "aria-invalid": error ? "true" : "false",
+        ...(checked !== undefined
+          ? {
+            checked: Boolean(checked)
+          }
+          : {}),
+        ...(name
+          ? {
+            name
+          }
+          : {}),
+        ...(value !== ""
+          ? {
+            value
+          }
+          : {}),
         style: {
-          display: "flex",
-          flexDirection: direction === "horizontal" ? "row" : "column",
-          flexWrap: direction === "horizontal" ? "wrap" : "nowrap",
-          gap: "" + size.getSize(card ? 3 : 2) + "rem"
+          appearance: "none",
+          WebkitAppearance: "none",
+          boxSizing: "border-box",
+          width: "" + getSize(5) + "rem",
+          height: "" + getSize(5) + "rem",
+          margin: 0,
+          padding: 0,
+          borderRadius: "50%",
+          border: "" + getSize(0.25) + "rem solid " + (error ? getColor("red").toHsl() : dotBase.border(true).toHsl()),
+          backgroundColor: dotBase.toHsl(),
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+          boxShadow: disabled
+            ? "none"
+            : "inset 0 " + getSize(0.5) + "rem " + getSize(2) + "rem " + dotBase.shadow().alpha(0.3).toHsl(),
+          opacity: disabled ? 0.48 : 1,
+          cursor: disabled ? "not-allowed" : "pointer",
+          outline: "none",
+          transition: "border-color 200ms ease, background-color 200ms ease",
+          flexShrink: 0,
+          "--owo-radio-active": activeTone.toHsl(),
+          ...style
         },
+        oncreate: elVnode => {
+          ensureStyleRule(
+            elVnode.dom.ownerDocument,
+            "radio-checked",
+            "input[data-owo-radio]:checked { border-color: var(--owo-radio-active) !important; background-image: radial-gradient(circle, var(--owo-radio-active) 0%, var(--owo-radio-active) 42%, transparent 46%, transparent 100%) !important; }"
+          )
+          if (checked === undefined && defaultChecked) {
+            elVnode.dom.checked = true
+          }
+        },
+        ...(onchange
+          ? {
+            onchange
+          }
+          : {}),
+        ...(onfocus
+          ? {
+            onfocus
+          }
+          : {}),
+        ...(onblur
+          ? {
+            onblur
+          }
+          : {}),
         ...ext
-      },
-      options.map(opt => {
-        const selected = opt.value === value
-        return m("button",
-          {
-            type: "button",
-            role: "radio",
-            "aria-checked": String(selected),
-            disabled: Boolean(opt.disabled),
-            style: card
-              ? {
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "" + size.getSize(3) + "rem",
-                  padding: "" + size.getSize(4) + "rem",
-                  borderRadius: "" + size.getSize(8) + "rem",
-                  border: "" + size.getSize(0.25) + "rem solid " + (selected ? mainTone.toHsl() : cardBase.border().toHsl()),
-                  boxShadow: selected ? "inset 0 0 0 " + size.getSize(0.25) + "rem " + mainTone.toHsl() : "none",
-                  background: selected ? mainTone.alpha(0.14).toHsl() : cardBase.toHsl(),
-                  color: cardBase.front().toHsl(),
-                  cursor: opt.disabled ? "not-allowed" : "pointer",
-                  opacity: opt.disabled ? 0.48 : 1,
-                  textAlign: "left",
-                  flex: direction === "horizontal" ? "1 1 " + size.getSize(54) + "rem" : "none"
-                }
-              : {
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "" + size.getSize(2) + "rem",
-                  padding: 0,
-                  border: "transparent",
-                  background: "none",
-                  color: "inherit",
-                  cursor: opt.disabled ? "not-allowed" : "pointer",
-                  opacity: opt.disabled ? 0.48 : 1,
-                  textAlign: "left"
-                },
-            onclick: () => {
-              if (opt.disabled) return
-              if (onchange) onchange(opt.value)
-            }
-          },
-          [
-            m("span",
-              {
-                style: {
-                  boxSizing: "border-box",
-                  width: "" + size.getSize(5) + "rem",
-                  height: "" + size.getSize(5) + "rem",
-                  borderRadius: "50%",
-                  border: "" + size.getSize(0.25) + "rem solid " + (selected ? mainTone.toHsl() : dotBase.border(true).toHsl()),
-                  background: dotBase.toHsl(),
-                  boxShadow: opt.disabled
-                    ? "none"
-                    : "inset 0 " + size.getSize(0.5) + "rem " + size.getSize(2) + "rem " + dotBase.shadow().alpha(0.3).toHsl(),
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                  marginTop: card ? "" + size.getSize(0.5) + "rem" : 0
-                }
-              },
-              selected
-                ? m("span",
-                  {
-                    style: {
-                      width: "" + size.getSize(2) + "rem",
-                      height: "" + size.getSize(2) + "rem",
-                      borderRadius: "50%",
-                      background: mainTone.toHsl()
-                    }
-                  }
-                )
-                : null
-            ),
-            m("span",
-              {
-                style: {
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "" + size.getSize(0.5) + "rem"
-                }
-              },
-              [
-                m("span",
-                  {
-                    style: {
-                      fontSize: "" + size.getSize(4) + "rem",
-                      lineHeight: "" + size.getSize(5) + "rem",
-                      fontWeight: card ? 600 : 400
-                    }
-                  },
-                  opt.label
-                ),
-                opt.description
-                  ? m("span",
-                    {
-                      style: {
-                        fontSize: "" + size.getSize(3) + "rem",
-                        lineHeight: "" + size.getSize(4) + "rem",
-                        opacity: 0.7
-                      }
-                    },
-                    opt.description
-                  )
-                  : null
-              ]
-            )
-          ]
-        )
-      })
+      }
     )
   }
 }

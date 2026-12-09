@@ -4,7 +4,7 @@ import { pageShell, group } from "../pageBase.js"
 import Markdown from "../common/markdown/Markdown.js"
 import data from "./markdownData.js"
 
-const MONO_FONT = "\"Spline Sans Mono\", Menlo, Monaco, Consolas, monospace"
+const monoFont = "\"Spline Sans Mono\", Menlo, Monaco, Consolas, monospace"
 
 export default {
   view: () => {
@@ -43,7 +43,7 @@ export default {
                     border: "" + size.getSize(0.25) + "rem solid " + inputTone.border(true).toHsl(),
                     background: inputTone.toHsl(),
                     color: inputTone.front().toHsl(),
-                    fontFamily: MONO_FONT,
+                    fontFamily: monoFont,
                     fontSize: "" + size.getSize(3.5) + "rem",
                     lineHeight: "" + size.getSize(5) + "rem",
                     resize: "vertical",

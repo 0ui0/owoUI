@@ -4,7 +4,7 @@ import Surface from "../surface/Surface.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
-const WEEKDAYS_ARR = ["一", "二", "三", "四", "五", "六", "日"]
+const weekdaysArr = ["一", "二", "三", "四", "五", "六", "日"]
 
 const pad2Fn = num => (num < 10 ? "0" + num : "" + num)
 
@@ -249,7 +249,7 @@ export default initialVnode => {
                 gap: "" + size.getSize(1) + "rem"
               }
             },
-            WEEKDAYS_ARR.map(dayLabelStr => m("",
+            weekdaysArr.map(dayLabelStr => m("",
               {
                 key: dayLabelStr,
                 style: {

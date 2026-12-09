@@ -1,25 +1,51 @@
-import size from "../../../core/size.js"
+import { getSize } from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
 
-const SIZE_PRESETS = {
-  mini: { heightK: 6, inlinePadding: 2, fontSize: 3 },
-  small: { heightK: 8, inlinePadding: 3, fontSize: 3 },
-  medium: { heightK: 9, inlinePadding: 4, fontSize: 4 },
-  large: { heightK: 11, inlinePadding: 6, fontSize: 4 }
+const sizePresets = {
+  mini: {
+    heightK: 6,
+    inlinePadding: 2,
+    fontSize: 3
+  },
+  small: {
+    heightK: 8,
+    inlinePadding: 3,
+    fontSize: 3
+  },
+  medium: {
+    heightK: 9,
+    inlinePadding: 4,
+    fontSize: 4
+  },
+  large: {
+    heightK: 11,
+    inlinePadding: 6,
+    fontSize: 4
+  }
 }
 
-// 按钮与标签组件：全色均由 colorTable 派生，零表外杂色，零色相偏离
-// bordered 默认为 false，开启时施加 color.shadow() 深色压边（深浅模式皆沉稳不泛白）
-const resolvePalette = (colorName, variant, bordered) => {
-  const color = getColor(colorName)
+// 按钮原子组件：全色均由 colorTable 派生，零表外杂色，零色相偏离
+// bordered 默认为 true，开启时施加同色相 shadow() 深色压边（深浅模式皆沉稳不泛白）
+const resolvePalette = (color, variant, bordered) => {
+  const baseColor = typeof color === "object"
+    ? color
+    : getColor(color)
   const isLightBase = getColor("black").l > 50
-  const softText = isLightBase ? color.with({ l: Math.min(34, color.l) }) : color.with({ l: Math.max(76, color.l) })
+  const softText = isLightBase
+    ? baseColor.with({
+      l: Math.min(34, baseColor.l)
+    })
+    : baseColor.with({
+      l: Math.max(76, baseColor.l)
+    })
+  const shadow = baseColor.shadow()
 
   if (variant === "soft") {
     return {
-      background: color.alpha(0.18),
+      background: baseColor.alpha(0.18),
       color: softText,
-      borderColor: bordered ? color.shadow() : null
+      borderColor: bordered ? shadow : null,
+      shadow
     }
   }
 
@@ -27,30 +53,34 @@ const resolvePalette = (colorName, variant, bordered) => {
     return {
       background: null,
       color: softText,
-      borderColor: color
+      borderColor: baseColor,
+      shadow
     }
   }
 
   if (variant === "ghost") {
     return {
       background: null,
-      color: colorName === "gray" ? null : softText,
-      borderColor: null
+      color: color === "gray" ? null : softText,
+      borderColor: null,
+      shadow
     }
   }
 
   return {
-    background: color,
-    color: color.front(),
-    borderColor: bordered ? color.shadow() : null
+    background: baseColor,
+    color: baseColor.front(),
+    borderColor: bordered ? shadow : null,
+    shadow
   }
 }
 
 export default {
-  view: vnode => {
+  view(vnode) {
     const {
-      size: sizeName = "medium",
-      color: colorName = "main",
+      type = "button",
+      size = "medium",
+      color = "main",
       variant = "solid",
       bordered = true,
       block = false,
@@ -61,52 +91,62 @@ export default {
       fontSize = null,
       lineHeight = null,
       onclick = null,
+      style = {},
       ext = {}
     } = vnode.attrs
 
-    const preset = SIZE_PRESETS[sizeName] || SIZE_PRESETS.medium
-    const actualFontSize = fontSize === null ? preset.fontSize : fontSize
-    const actualLineHeightK = actualFontSize + 1
-    const resolvedLineHeight = lineHeight === null ? "" + size.getSize(actualLineHeightK) + "rem" : lineHeight
-    const palette = resolvePalette(colorName, variant, bordered)
-    const roundSize = diameter === null ? preset.heightK : diameter
-    const { style: _ignoredStyle, ...restExt } = ext
+    if (ext && ext.style) {
+      console.warn("[owoUI Button] 请使用顶层 attrs.style 覆盖样式，避免使用 ext.style")
+    }
 
-    return m("button",
+    const preset = sizePresets[size] || sizePresets.medium
+    const actualFontSize = fontSize === null ? preset.fontSize : fontSize
+    const resolvedLineHeight = lineHeight === null
+      ? "" + getSize(actualFontSize + 1) + "rem"
+      : typeof lineHeight === "number"
+        ? "" + getSize(lineHeight) + "rem"
+        : lineHeight
+    const palette = resolvePalette(color, variant, bordered)
+    const roundSize = diameter === null ? preset.heightK : diameter
+    const shadowCss = palette.borderColor !== null
+      ? "0 0 " + getSize(2) + "rem " + palette.shadow.alpha(0.3).toHsl()
+      : "none"
+
+    return m(
+      "button",
       {
-        type: "button",
+        type,
         disabled,
         style: {
           boxSizing: "border-box",
-          fontSize: "" + size.getSize(actualFontSize) + "rem",
+          fontSize: "" + getSize(actualFontSize) + "rem",
           lineHeight: resolvedLineHeight,
           display: block || round ? "flex" : "inline-flex",
           alignItems: "center",
           justifyContent: align === "left" ? "flex-start" : "center",
-          gap: "" + size.getSize(1) + "rem",
+          gap: "" + getSize(1) + "rem",
           width: round
-            ? "" + size.getSize(roundSize) + "rem"
+            ? "" + getSize(roundSize) + "rem"
             : block
               ? "100%"
               : "auto",
-          height: "" + size.getSize(round ? roundSize : preset.heightK) + "rem",
+          height: "" + getSize(round ? roundSize : preset.heightK) + "rem",
           margin: 0,
           padding: round
             ? 0
-            : "0 " + size.getSize(preset.inlinePadding) + "rem",
-          border: "" + size.getSize(0.25) + "rem solid " + (palette.borderColor === null ? "transparent" : palette.borderColor.toHsl()),
-          borderRadius: round ? "50%" : "" + size.getSize(8) + "rem",
+            : "0 " + getSize(preset.inlinePadding) + "rem",
+          border: "" + getSize(0.25) + "rem solid " + (palette.borderColor === null ? "transparent" : palette.borderColor.toHsl()),
+          borderRadius: round ? "50%" : "" + getSize(8) + "rem",
           background: palette.background === null ? "none" : palette.background.toHsl(),
-          boxShadow: palette.borderColor !== null && !disabled
-            ? "0 0 " + size.getSize(2) + "rem " + getColor(colorName).shadow().alpha(0.3).toHsl()
-            : "none",
+          boxShadow: disabled ? "none" : shadowCss,
           color: palette.color === null ? "inherit" : palette.color.toHsl(),
           fontWeight: 500,
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.45 : 1,
           userSelect: "none",
           whiteSpace: "nowrap",
-          transition: "opacity 200ms ease, background-color 200ms ease, box-shadow 150ms ease"
+          transition: "opacity 200ms ease, background-color 200ms ease, box-shadow 150ms ease",
+          ...style
         },
         onclick: disabled ? null : onclick,
         onpointerdown: event => {
@@ -117,18 +157,14 @@ export default {
         onpointerup: event => {
           if (disabled) return
           event.currentTarget.style.opacity = "1"
-          event.currentTarget.style.boxShadow = palette.borderColor !== null
-            ? "0 0 " + size.getSize(2) + "rem " + getColor(colorName).shadow().alpha(0.3).toHsl()
-            : "none"
+          event.currentTarget.style.boxShadow = shadowCss
         },
         onpointerleave: event => {
           if (disabled) return
           event.currentTarget.style.opacity = "1"
-          event.currentTarget.style.boxShadow = palette.borderColor !== null
-            ? "0 0 " + size.getSize(2) + "rem " + getColor(colorName).shadow().alpha(0.3).toHsl()
-            : "none"
+          event.currentTarget.style.boxShadow = shadowCss
         },
-        ...restExt
+        ...ext
       },
       vnode.children
     )

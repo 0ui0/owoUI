@@ -4,10 +4,10 @@ import Tabs from "../tabs/Tabs.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
-const NARROW_THRESHOLD = 680
-const RAIL_K = 16
-const EXPANDED_K = 44
-const GAP_K = 4
+const narrowThreshold = 680
+const railWidth = 16
+const expandedWidth = 44
+const panelGap = 4
 
 // 综合设置面板组件：复刻浮窗外框 + Flyme 4 式原地展开导航轨（窄态点击原地拓宽并向右推移右侧卡片、不显示滚动条、点外平滑收回）+ 右侧对齐表单
 export default {
@@ -59,7 +59,7 @@ export default {
     const { isNarrow, expanded } = vnode.state
     const hasTabsBool = Array.isArray(tabs) && tabs.length > 0
     const isCollapsedRail = hasTabsBool && isNarrow && !expanded
-    const sidebarK = isCollapsedRail ? RAIL_K : EXPANDED_K
+    const sidebarWidth = isCollapsedRail ? railWidth : expandedWidth
 
     return m(Card,
       {
@@ -76,7 +76,7 @@ export default {
           oncreate: bodyVnode => {
             const target = bodyVnode.dom
             const checkWidth = width => {
-              const nextNarrow = width < NARROW_THRESHOLD
+              const nextNarrow = width < narrowThreshold
               if (nextNarrow !== vnode.state.isNarrow) {
                 vnode.state.isNarrow = nextNarrow
                 if (!nextNarrow) vnode.state.expanded = false
@@ -97,7 +97,7 @@ export default {
             display: "flex",
             flexWrap: "nowrap",
             alignItems: "stretch",
-            gap: "" + size.getSize(GAP_K) + "rem",
+            gap: "" + size.getSize(panelGap) + "rem",
             overflow: hasTabsBool && isNarrow ? "hidden" : "visible"
           }
         },
@@ -114,7 +114,7 @@ export default {
                   }
                 },
                 style: {
-                  width: "" + size.getSize(sidebarK) + "rem",
+                  width: "" + size.getSize(sidebarWidth) + "rem",
                   flexShrink: 0,
                   overflow: "hidden",
                   transition: "width 300ms ease"
@@ -144,7 +144,7 @@ export default {
               style: {
                 flex: hasTabsBool && isNarrow ? "0 0 auto" : "1 1 0",
                 width: hasTabsBool && isNarrow
-                  ? "calc(100% - " + size.getSize(RAIL_K + GAP_K) + "rem)"
+                  ? "calc(100% - " + size.getSize(railWidth + panelGap) + "rem)"
                   : "100%",
                 minWidth: 0,
                 display: "flex",

@@ -5,7 +5,7 @@ import Badge from "../common/badge/Badge.js"
 import Icon from "../common/icon/Icon.js"
 import data from "./tableData.js"
 
-const COLUMNS = [
+const columns = [
   { key: "name", title: "模块名称", sortable: true },
   { key: "category", title: "所属分类" },
   {
@@ -39,11 +39,11 @@ export default {
     "覆盖标准数据表与可勾选数据表两项变体，复用 Checkbox 与 Badge 组件，无浓重竖向框线。",
     [
       group("standard · 标准数据表格", "清晰的列头层次与悬停行反馈", [
-        m(Table, { columns: COLUMNS, rows: data.rows })
+        m(Table, { columns, rows: data.rows })
       ]),
       group("selectable · 可勾选数据表格", "已勾选行：" + (data.selectedKeys.join(", ") || "无"), [
         m(Table, {
-          columns: COLUMNS,
+          columns,
           rows: data.rows,
           selectable: true,
           selectedKeys: data.selectedKeys,

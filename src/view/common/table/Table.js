@@ -63,13 +63,16 @@ export default {
                         width: "" + size.getSize(10) + "rem"
                       }
                     },
-                    m(Checkbox, {
-                      checked: allChecked,
-                      onchange: next => {
-                        if (!onSelectChange) return
-                        onSelectChange(next ? rows.map(r => r.key) : [])
+                    m(
+                      Checkbox,
+                      {
+                        checked: allChecked,
+                        onchange: event => {
+                          if (!onSelectChange) return
+                          onSelectChange(event.target.checked ? rows.map(r => r.key) : [])
+                        }
                       }
-                    })
+                    )
                   )
                   : null,
                 ...columns.map(col => m("th",
@@ -127,17 +130,20 @@ export default {
                           padding: "" + size.getSize(3) + "rem " + size.getSize(4) + "rem"
                         }
                       },
-                      m(Checkbox, {
-                        checked,
-                        onchange: next => {
-                          if (!onSelectChange) return
-                          onSelectChange(
-                            next
-                              ? [...selectedKeys, row.key]
-                              : selectedKeys.filter(k => k !== row.key)
-                          )
+                      m(
+                        Checkbox,
+                        {
+                          checked,
+                          onchange: event => {
+                            if (!onSelectChange) return
+                            onSelectChange(
+                              event.target.checked
+                                ? [...selectedKeys, row.key]
+                                : selectedKeys.filter(k => k !== row.key)
+                            )
+                          }
                         }
-                      })
+                      )
                     )
                     : null,
                   ...columns.map(col => m("td",

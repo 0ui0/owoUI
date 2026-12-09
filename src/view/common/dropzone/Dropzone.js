@@ -1,6 +1,6 @@
 import size from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
-import FormItem from "../formItem/FormItem.js"
+import GlueFormItem from "../glueFormItem/GlueFormItem.js"
 import Surface from "../surface/Surface.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
@@ -173,7 +173,7 @@ export default () => {
             [
               m(Surface,
                 {
-                  tone: mainTone.alpha(0.16),
+                  color: mainTone.alpha(0.16),
                   padding: 3,
                   radius: true,
                   style: {
@@ -350,7 +350,7 @@ export default () => {
         return ext && Object.keys(ext).length ? m("", ext, dropzoneBody) : dropzoneBody
       }
 
-      return m(FormItem,
+      return m(GlueFormItem,
         {
           label,
           required,

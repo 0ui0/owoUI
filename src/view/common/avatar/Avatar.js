@@ -2,7 +2,7 @@ import size from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
 import Icon from "../icon/Icon.js"
 
-const SIZE_MAP = {
+const sizeMap = {
   mini: { boxK: 6, fontK: 3, iconK: 4, dotK: 2 },
   small: { boxK: 8, fontK: 3, iconK: 4, dotK: 2 },
   medium: { boxK: 10, fontK: 4, iconK: 5, dotK: 3 },
@@ -35,7 +35,7 @@ export default {
       ext = {}
     } = vnode.attrs
 
-    const spec = SIZE_MAP[sizeName] || SIZE_MAP.medium
+    const spec = sizeMap[sizeName] || sizeMap.medium
     const boxK = sizeK !== null ? sizeK : spec.boxK
     const tone = getColor(color)
     const surfaceBg = getColor("main").grayscale(2)

@@ -3,7 +3,7 @@ import { colorNames } from "../core/colorTable.js"
 import Divider from "./common/divider/Divider.js"
 
 // 预览页统一色名顺序，直接取色表全集
-export const COLOR_NAMES = colorNames
+export { colorNames }
 
 export const group = (title, description, children) => m("",
   {

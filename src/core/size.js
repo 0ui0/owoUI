@@ -1,7 +1,7 @@
-const BASE = 0.4
+const baseSize = 0.4
 
 const size = {
-  base: BASE,
+  base: baseSize,
 
   // getSize(2) → 0.8
   // getSize(2, { unit: "rem" }) → "0.8rem"

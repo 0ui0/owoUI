@@ -1,11 +1,11 @@
-import size from "../../../core/size.js"
+import { getSize } from "../../../core/size.js"
 import Surface from "../surface/Surface.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
-// 胶囊标签页：由 Surface 轨道与 Button 胶囊组合而成
+// 胶囊标签页复合组件：由 Surface 轨道与 Button 胶囊组合而成
 export default {
-  view: vnode => {
+  view(vnode) {
     const {
       items = [],
       value = "",
@@ -14,12 +14,18 @@ export default {
       level = 3,
       color = "main",
       onchange = null,
+      style = {},
       ext = {}
     } = vnode.attrs
 
+    if (ext && ext.style) {
+      console.warn("[owoUI Tabs] 请勿在 ext 中传入 style，请使用声明式接口（内部组合请用 attrs.style）")
+    }
+
     const isIconOnly = vertical && collapsed
 
-    return m(Surface,
+    return m(
+      Surface,
       {
         level,
         padding: vertical ? 3 : 1,
@@ -27,7 +33,8 @@ export default {
           display: vertical ? "flex" : "inline-flex",
           flexDirection: vertical ? "column" : "row",
           alignItems: vertical ? "stretch" : "center",
-          gap: "" + size.getSize(1) + "rem"
+          gap: "" + getSize(1) + "rem",
+          ...style
         },
         ext: {
           role: "tablist",
@@ -37,7 +44,8 @@ export default {
       },
       items.map(item => {
         const active = item.key === value
-        return m(Button,
+        return m(
+          Button,
           {
             size: "medium",
             round: isIconOnly,
@@ -57,7 +65,15 @@ export default {
             }
           },
           [
-            item.icon ? m(Icon, { name: item.icon, size: 5 }) : null,
+            item.icon
+              ? m(
+                Icon,
+                {
+                  name: item.icon,
+                  size: 5
+                }
+              )
+              : null,
             isIconOnly ? null : m("span", item.label)
           ]
         )

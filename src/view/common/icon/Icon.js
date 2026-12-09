@@ -1,14 +1,20 @@
-import size from "../../../core/size.js"
+import { getSize } from "../../../core/size.js"
+import getColor, { colorNames } from "../../../core/colorTable.js"
 
-// 统一线性图标组件（零 CSS 类名、纯内联 style，图标形态与 Stitch 原稿 1:1 一致）
+// 统一线性图标原子组件（零 CSS 类名、纯内联 style）
 export default {
-  view: vnode => {
+  view(vnode) {
     const {
       name = "",
-      size: sizeK = 4,
+      size = 4,
       color = "currentColor",
+      style = {},
       ext = {}
     } = vnode.attrs
+
+    if (ext && ext.style) {
+      console.warn("[owoUI] <Icon> 不建议在 ext 中传入 style，请使用 attrs.style")
+    }
 
     return m("span",
       {
@@ -17,7 +23,7 @@ export default {
           fontFamily: '"Material Symbols Outlined"',
           fontWeight: "normal",
           fontStyle: "normal",
-          fontSize: "" + size.getSize(sizeK) + "rem",
+          fontSize: "" + getSize(size) + "rem",
           lineHeight: 1,
           letterSpacing: "normal",
           textTransform: "none",
@@ -29,11 +35,16 @@ export default {
           whiteSpace: "nowrap",
           wordWrap: "normal",
           direction: "ltr",
-          color,
+          color: typeof color === "object"
+            ? color.toHsl()
+            : colorNames.includes(color)
+              ? getColor(color).toHsl()
+              : color,
           userSelect: "none",
           flexShrink: 0,
           WebkitFontSmoothing: "antialiased",
-          fontFeatureSettings: '"liga"'
+          fontFeatureSettings: '"liga"',
+          ...style
         },
         ...ext
       },

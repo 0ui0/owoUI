@@ -174,22 +174,18 @@ export default {
             }
           },
           [
-            m(Card,
+            m(
+              "",
               {
-                title: "工作区配置",
-                ext: {
-                  style: {
-                    width: "" + size.getSize(92) + "rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "" + size.getSize(2.5) + "rem",
-                    padding: "" + size.getSize(4) + "rem",
-                    borderRadius: "" + size.getSize(8) + "rem",
-                    background: getColor("main").grayscale(3).toHsl(),
-                    color: getColor("main").grayscale(3).front().toHsl()
-                  }
+                style: {
+                  width: "" + size.getSize(92) + "rem"
                 }
               },
+              m(
+                Card,
+                {
+                  title: "工作区配置"
+                },
               [
                 m("",
                   {
@@ -215,6 +211,7 @@ export default {
                   ]
                 )
               ]
+              )
             ),
             m(Card,
               {

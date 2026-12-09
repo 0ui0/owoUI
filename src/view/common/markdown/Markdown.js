@@ -6,7 +6,7 @@ import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 import Table from "../table/Table.js"
 
-const MONO_FONT = "\"Spline Sans Mono\", Menlo, Monaco, Consolas, monospace"
+const monoFont = "\"Spline Sans Mono\", Menlo, Monaco, Consolas, monospace"
 
 // 校验外链协议，仅放行 http / https
 const isSafeUrl = url => /^https?:\/\//i.test(String(url || "").trim())
@@ -35,7 +35,7 @@ const parseInline = (text, tone) => {
               borderRadius: "" + size.getSize(8) + "rem",
               background: codeTone.toHsl(),
               color: codeTone.front().toHsl(),
-              fontFamily: MONO_FONT,
+              fontFamily: monoFont,
               fontSize: "" + size.getSize(3) + "rem",
               lineHeight: "" + size.getSize(5) + "rem"
             }
@@ -454,7 +454,7 @@ export default {
                 m("span",
                   {
                     style: {
-                      fontFamily: MONO_FONT,
+                      fontFamily: monoFont,
                       fontSize: "" + size.getSize(3) + "rem",
                       lineHeight: "" + size.getSize(4) + "rem",
                       fontWeight: 500,
@@ -493,7 +493,7 @@ export default {
                 style: {
                   margin: 0,
                   overflowX: "auto",
-                  fontFamily: MONO_FONT,
+                  fontFamily: monoFont,
                   fontSize: "" + size.getSize(3) + "rem",
                   lineHeight: "" + size.getSize(5) + "rem",
                   color: codeTone.front().toHsl()

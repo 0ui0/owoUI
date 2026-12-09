@@ -1,5 +1,5 @@
 import size from "../../core/size.js"
-import { pageShell, group, COLOR_NAMES } from "../pageBase.js"
+import { pageShell, group, colorNames } from "../pageBase.js"
 import Button from "../common/button/Button.js"
 import Icon from "../common/icon/Icon.js"
 import data from "./buttonData.js"
@@ -76,7 +76,7 @@ export default {
               gap: "" + size.getSize(2) + "rem"
             }
           },
-          COLOR_NAMES.map(name => m(Button,
+          colorNames.map(name => m(Button,
             {
               size: "small",
               color: name,

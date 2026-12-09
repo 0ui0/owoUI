@@ -1,6 +1,6 @@
 import size from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
-import FormItem from "../formItem/FormItem.js"
+import GlueFormItem from "../glueFormItem/GlueFormItem.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
@@ -198,7 +198,7 @@ export default () => {
         return ext && Object.keys(ext).length ? m("", ext, stepperBox) : stepperBox
       }
 
-      return m(FormItem,
+      return m(GlueFormItem,
         {
           label,
           required,

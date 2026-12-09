@@ -1,6 +1,6 @@
 import size from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
-import FormItem from "../formItem/FormItem.js"
+import GlueFormItem from "../glueFormItem/GlueFormItem.js"
 import Card from "../card/Card.js"
 import Calendar from "../calendar/Calendar.js"
 import Divider from "../divider/Divider.js"
@@ -354,7 +354,7 @@ export default () => {
         return ext && Object.keys(ext).length ? m("", ext, controlBody) : controlBody
       }
 
-      return m(FormItem,
+      return m(GlueFormItem,
         {
           label,
           required,

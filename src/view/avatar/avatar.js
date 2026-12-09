@@ -1,6 +1,6 @@
 import size from "../../core/size.js"
 import Avatar from "../common/avatar/Avatar.js"
-import { COLOR_NAMES, group, pageShell } from "../pageBase.js"
+import { colorNames, group, pageShell } from "../pageBase.js"
 
 export default {
   view: () => pageShell(
@@ -43,7 +43,7 @@ export default {
                 gap: "" + size.getSize(3) + "rem"
               }
             },
-            COLOR_NAMES.map(name => m(Avatar, { name, color: name, bordered: true }))
+            colorNames.map(name => m(Avatar, { name, color: name, bordered: true }))
           )
         ]
       )

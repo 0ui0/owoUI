@@ -288,3 +288,176 @@ GitHub Pages 部署链路：
   </n-graph>
 </n-main>
 
+
+<n-main>
+  <n-time>[时间:2026/12/07 19:15:00]</n-time>
+  <n-mem>[记忆：补充写入「清上下文 / 新会话必读规范清单」。以后每次清空上下文或开启新会话接手 owoUI 项目时，必须先按下方清单完整阅读 4 份规范（注意现项目根目录已迁至 /Users/lambda/old_lamuda/文稿和桌面/原桌面/owoUI/，忽略早期记录里的旧 Downloads 路径），且严格遵守 owodesign_guide 仅读 Mithril 部分的限定。]</n-mem>
+  <n-tasks>[总任务：1.在 mind.html 末尾纯追加清上下文必读规范清单及各规范读取范围(已执行)]</n-tasks>
+  <n-ul>
+    <n-li>[必读规范1/4:项目架构第一性原理 — 设计说明.md]
+      <n-focus>[读取方式:fileOpener 读取 /Users/lambda/old_lamuda/文稿和桌面/原桌面/owoUI/设计说明.md|>涵盖颜色对象化流转、colorTable 单表换肤、getSize 4px 栅格、32px 圆角与三档内边距、边框阴影三原则、8 档排版标尺、iOS 表单控件组、统一窗体与 Flyme 4 推拉导航<|]
+    </n-li>
+    <n-li>[必读规范2/4:视觉与交互细则 — ui.md]
+      <n-focus>[读取方式:fileOpener 读取 /Users/lambda/old_lamuda/文稿和桌面/原桌面/owoUI/ui.md|>涵盖暖灰粉棕 11 语义色卡与同族前后景配对纪律、单行交互控件四档纯整数定高(2.4/3.2/3.6/4.4rem)、1px 边框 + 1px 内阴影零跳动高亮、动效三档与可访问性标准<|]
+    </n-li>
+    <n-li>[必读规范3/4:编码铁律 — coding_guide/SKILL.md]
+      <n-focus>[读取方式:调用 studySkills(searchQuery: "coding_guide") 读取|>严格遵守编码风格、变量与函数式结构、拒绝假设兜底、显式初始化与顺序阅读等全部编码规范<|]
+    </n-li>
+    <n-li>[必读规范4/4:Mithril 写法规范 — owodesign_guide/SKILL.md（⚠️ 仅读 Mithril 部分）]
+      <n-focus>[读取方式:调用 studySkills(searchQuery: "owodesign_guide") 读取|>【严格限定】只阅读其中的 Mithril 编写规范部分（零 CSS class、嵌入式 style、禁为 style 建独立变量、对象属性垂直换行、m("", ...) 简写等），owodesign_guide 中除 Mithril 外的其余所有内容一律不管！<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+清上下文 / 新会话启动必读清单（按序核对）：
+  1. [本地文档] 设计说明.md        → fileOpener 全文必读
+  2. [本地文档] ui.md              → fileOpener 全文必读
+  3. [专家技能] coding_guide       → studySkills("coding_guide") 全文必读
+  4. [专家技能] owodesign_guide    → studySkills("owodesign_guide") ⚠️ 仅读 Mithril 部分，其余全部不管！
+  </n-graph>
+</n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/09 12:36:30]</n-time>
+  <n-mem>[记忆：架构重构计划书 v2 定稿并转入「严格逐个组件评审改造」阶段。期间与啦沐达围绕组件接口边界、style 开放范围、变量命名规范、原版 Notice 迁移与挂载方式进行了多轮深入讨论并达成明确拍板：1) 确立 style 边界——style 对外只正式开放给 Surface 组件；其余所有组件对外一律走声明式预置接口（保留现有预置属性不裁撤），代码里保留的顶层 attrs.style 尾合并仅定位为「组件库内部组合拼装时使用」，外部业务代码不建议使用；ext.style 在各组件内仅 console.warn 警告、不剔除、不建 extGuard.js。2) 纠偏命名规范——全部变量与常量必须采用小驼峰式，禁止全大写、禁止下划线（如 SCALE_PRESETS 改为 scalePresets，全仓剩余 24 处/17 文件后续务必全部改完）；禁止解构别名（如改用 import { getSize } 消除 size: sizeK/sizeName，统一用 color 不再用 colorName/tone）；禁止冗余兜底判空（区分色对象与色名直接用 typeof color === "object"）。3) 确认原版 Notice 1:1 从 owo_terminal/www/src/view/common/ 复制 14 文件后仅改 UI/CSS 样式、绝不改原有设计与 API，且按 owo_terminal/www/src/main.js 模式在 src/main.js 顶层挂载 m(Notice) 并将 Layout 作为主窗体 content，全站弹窗统一走 Notice。4) 确认全部原子组件常用事件 100% 保持原生 Event 签名、自研组件事件全小写、表单组件不内置双向绑定/状态管理，并新建 Scrollbar 控制器组件以标识符动态注入滚动条样式。目前已完成前 4 个原子组件（Surface、Icon、Typography、Button），正待审批 #5 Divider。]</n-mem>
+  <n-tasks>[总任务：1.修订重构计划书 v2 并清理旧未跟踪文件(已执行) 2.逐个改造原子组件：#1 Surface(已执行) / #2 Icon(已执行) / #3 Typography(已执行) / #4 Button(已执行) / #5 Divider(方案已提待批) / Scrollbar + Input + InputBox + Textarea + Checkbox + Radio(待执行) 3.将全仓剩余 24 处全大写下划线常量全部改为小驼峰(待执行) 4.1:1 迁入原版 Notice(14文件)做纯 UI 适配并在 main.js 顶层挂载、精简 Layout.js 为纯内层布局(待执行) 5.逐个改造胶水层与复合层组件并全站统一弹窗走 Notice(待执行) 6.全站语法/导入/规范验收(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[任务1/5:核心架构拍板（五大公理 + style 边界）]
+      <n-focus>[关注1:style 开放边界（2026/12/09 拍板）|>Surface 对外正式开放 attrs.style 与 flex 捷径（row/col/center/between/wrap/gap/align/justify）；其余组件对外只推荐使用声明式预置接口（保留 Button 的 block/diameter/align/fontSize/lineHeight、Divider 的 spacing 等接口不删），其顶层 attrs.style 尾合并仅用于组件库内部组合拼装，外部不建议使用；ext.style 仅 console.warn 警告不剔除，不新建 extGuard.js<|]
+      <n-focus>[关注2:原生原子与事件规范|>9 个单层原生 HTML 原子（Surface/Button/Input/Textarea/Checkbox/Radio/Icon/Typography/Divider），常用事件 100% 沿用原生 Event 签名（防止 AI 写错），低频事件放 ext；自研组件顶层 attrs 事件名一律全小写（非 ext 属性均视为组件接管）；表单组件不做内置双向绑定/状态管理，仅 value/checked !== undefined 时受控绑定；Progress 与 Skeleton 保持独立完整组件不拆分；Select 归复合层<|]
+      <n-focus>[关注3:滚动条控制器与旧文件归档|>新增独立 Scrollbar 组件通过标识符自动注入滚动条 style；旧 InputField.js 改造后归档至 _deprecated/，工作区内绝不擅自删除文件<|]
+    </n-li>
+    <n-li>[任务2/5:编码规范强纠偏（2026/12/09）]
+      <n-focus>[关注1:命名铁律|>所有变量与常量一律使用小驼峰（camelCase），禁用全大写、禁用下划线！全仓除 Typography.js(scalePresets) 与 Button.js(sizePresets) 外，仍剩 24 处 / 17 文件待全部改完：core/size.js(BASE)、main.js(GROUPS/SECTIONS)、Layout.js(INITIAL_BLACK/INITIAL_MAIN/MAIN_SWAP_NAMES)、pageBase.js(COLOR_NAMES)、SettingsPanel.js(NARROW_THRESHOLD/RAIL_K/EXPANDED_K/GAP_K)、Calendar.js(WEEKDAYS_ARR)、Toast.js(ICON_BY_TYPE/COLOR_BY_TYPE)、Tag.js(SIZE_MAP)、Avatar.js(SIZE_MAP)、Alert.js(ICON_BY_COLOR)、Markdown.js(MONO_FONT)、ColorPicker.js(MONO_FONT) 及 4 个演示页(table/surface/tag/markdown)<|]
+      <n-focus>[关注2:零别名与零冗余判空|>引入具名 import { getSize } from "../../../core/size.js" 避免解构别名（如 size: sizeK/sizeName）；颜色统一用 color 不拆 colorName/tone；区分色对象与色名只写 typeof color === "object"，不写冗长判空；严格遵守 owodesign_guide 的 Mithril 纵向书写（每个属性/参数独占一行），owodesign_guide 其余旧样式规则全部作废<|]
+    </n-li>
+    <n-li>[任务3/5:原版 Notice 迁移与顶层挂载红线]
+      <n-focus>[关注1:源目录与迁移方式|>从 /Users/lambda/old_lamuda/文稿和桌面/原桌面/owo_terminal/www/src/view/common/ 先原样 cp 14 个原版文件（notice.js、noticeBox.js、notice/ 下 12 文件）再通过 filePatcher 做最小纯 UI/CSS 适配 diff（改用 Surface/Button/Icon/Typography/colorTable/getSize/data-owo-notice，零 border:"none"），100% 保持原版 API/驼峰键名/zIndex/逻辑与结构不变以便未来回迁 owo_terminal，弹窗部分保留代码结构但关闭不使用<|]
+      <n-focus>[关注2:挂载架构|>严格对齐 owo_terminal/www/src/main.js：m(Notice) 挂载在 src/main.js 顶层（绝不挂在 Layout.js 内），main.js 调用 Notice.launch({ isMain: true, isWindow: true, group: "main_system_group", ... }) 将纯内层布局 Layout 作为 content 渲染；Select/DateTimeInput/ColorPicker/Modal 等全部弹窗统一走 Notice<|]
+    </n-li>
+    <n-li>[任务4/5:已完成原子组件清单（严格一次只改 1 个组件）]
+      <n-focus>[关注1:#1 Surface.js & Dropzone.js|>新增 tag/flex 捷径/attrs.style/ext.style 仅警告，去掉 tone 别名统一 color；Dropzone.js L176 tone 同步改为 color<|]
+      <n-focus>[关注2:#2 Icon.js|>改用 import { getSize } 消除 sizeK 别名，color 支持色对象/colorTable/CSS 字符串，开放内部用 style 尾合并与 ext.style 仅警告<|]
+      <n-focus>[关注3:#3 Typography.js|>改用 import { getSize }，SCALE_PRESETS 改小驼峰 scalePresets 并纵向展开，color 兼容色对象与色名，开放内部用 style 尾合并与 ext.style 仅警告<|]
+      <n-focus>[关注4:#4 Button.js|>改用 import { getSize } 去 sizeName/colorName 别名，SIZE_PRESETS 改小驼峰 sizePresets 并纵向展开，color 兼容色对象，开放 type 与 lineHeight 数值换算、内部用 style 尾合并，移除原 _ignoredStyle 静默吞样式改为 ext.style 仅警告<|]
+    </n-li>
+    <n-li>[任务5/5:当前挂起点与下一步计划]
+      <n-focus>[关注1:当前待批组件 #5 Divider.js|>已读完 L1-L109，拟保留全部接口(vertical/label/align/spacing/color)，统一 getSize、收敛重复颜色计算并兼容色对象、补内部组合用 style 尾合并与 ext.style 仅警告、纵向格式化，待啦沐达确认执行顺序<|]
+      <n-focus>[关注2:计划书路径|>/Users/lambda/Library/Application Support/owo-terminal/owo_data/plans/ask_pbs217.md（v2 权威蓝图，配合本次 style 边界与小驼峰铁律执行）<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI 重构架构边界与逐组件进度（2026/12/09）
+├── [属性与 style 边界]
+│   ├── Surface ──▶ 对外正式开放 attrs.style + flex 捷径 + 设计系统语义
+│   ├── 其余组件 ──▶ 对外统一声明式预置接口（保留接口不裁撤）；attrs.style 仅限内部组合使用，外部不建议
+│   └── ext.style ──▶ 组件内仅 console.warn 警告，不剔除，不建 extGuard.js
+├── [编码铁律]
+│   ├── 命名：全仓一律小驼峰（禁全大写/禁下划线；剩余 24 处/17 文件待全改）
+│   ├── 写法：零解构别名(getSize/color) · 零冗余判空(typeof color === "object") · Mithril 纵向换行
+│   └── 事件：自研组件全小写 + 原子保持原生 Event；原版 Notice 100% 保持原 API 以便回迁 owo_terminal
+└── [逐组件进度]
+    ├── 已完成：#1 Surface · #2 Icon · #3 Typography · #4 Button
+    ├── 待确认：#5 Divider
+    └── 待推进：全仓 24 处命名清零 · Scrollbar/Input/InputBox/Textarea/Checkbox/Radio · 原版 Notice(14文件)+main.js 顶层挂载 · 胶水层与复合层
+  </n-graph>
+</n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/09 12:52:00]</n-time>
+  <n-mem>[记忆：啦沐达拍板所有胶水容器组件统一采用「Glue」前缀标识符（如 GlueInput、GlueButtonGroup、GlueRadioGroup、GlueFormGroup 等），用于与单层原生原子及独立复合组件形成清晰边界。此前已完成 #5 Divider.js、修复 InputField.js 缺失导致的 404 白屏（从 _deprecated/InputField.js 恢复）、新建 #6 Scrollbar.js 与 #7 Input.js（四档 size 与 Button 像素级齐平，内置自包含 [data-owo-ph]::placeholder 规则），现已按 Glue 前缀新建 #8 GlueInput.js。]</n-mem>
+  <n-tasks>[总任务：1.确立胶水容器统一 Glue 前缀规范(已执行) 2.完成 #5 Divider / #6 Scrollbar / #7 Input / #8 GlueInput(已执行) 3.继续逐个改造剩余原子 Textarea / Checkbox / Radio(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[胶水前缀规范与近期落盘组件]
+      <n-focus>[规范:胶水容器统一 Glue 前缀|>目录与组件名采用 glueXxx/GlueXxx.js，例如 glueInput/GlueInput.js、glueButtonGroup/GlueButtonGroup.js、glueRadioGroup/GlueRadioGroup.js、glueFormGroup/GlueFormGroup.js<|]
+      <n-focus>[进展:#5~#8|>已完成 Divider.js、Scrollbar.js（<style> 动态注入 + data-owo-scroll 局部作用域）、Input.js（单层 <input>、四档定高与 Button 齐平、自包含 ::placeholder、bare 裸嵌态）、GlueInput.js（四档定高槽、onfocusin/onfocusout 自动联动聚焦、prefix/suffix/multiline）<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+原子层 vs 胶水层边界（2026/12/09 更新）：
+  [原子层] Surface · Icon · Typography · Button · Divider · Input · (待改: Textarea · Checkbox · Radio)
+  [工具层] Scrollbar
+  [胶水层 - 统一 Glue 前缀] GlueInput · (待建: GlueButtonGroup · GlueRadioGroup · GlueFormGroup 等)
+  </n-graph>
+</n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/09 13:35:00]</n-time>
+  <n-mem>[记忆：9 个原生 HTML 原子组件已全部改造收官！期间与啦沐达敲定多项核心基础设施与规范：1) Mithril 组件的 view 与生命周期钩子统一使用普通方法写法 view(vnode) {}（不用箭头函数，保留 Mithril callHook 绑定的 this），并已批量将全部已完成组件统一改完。2) 新建 core/styleSheet.js（ensureStyleRule），全站只创建唯一 1 个 <style id="owo-ui-rules">，按 key 去重追加并按 ownerDocument 兼容跨窗口与 iframe，严禁组件各自创建多个零散 <style>。3) 坚决贯彻原子纯粹性：Checkbox 与 Radio 绝不混入 label，永远严格返回单层原生 <input>；新建 GlueLabel 胶水容器（原生 <label>）统一承接配文、描述、左右反转与卡片选项框，并借助共享样式表里的 CSS :has() 规则自动感知内部选中态（彻底取消手传 selected，也因此取消冗余的 GlueRadioGroup）。4) 啦沐达新增重要需求：后续在每个组件目录下补一份「代码使用说明案例 + 参数用法表」（AI 可读、且前台预览页可直接引用渲染）。]</n-mem>
+  <n-tasks>[总任务：1.完成全部 9 个单层原生原子（Surface / Icon / Typography / Button / Divider / Input / Textarea / Checkbox / Radio）+ Scrollbar + core/styleSheet.js + GlueInput + GlueLabel(已执行) 2.按规范统一已完成组件的 view(vnode) {}(已执行) 3.推进下一阶段：原版 Notice 1:1 迁入与 main.js 顶层挂载 / 其余胶水与复合组件 / 全仓剩余 24 处全大写下划线常量改小驼峰 / 每组件目录补 AI 与前台双读使用说明与参数表(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[里程碑:原子层 9/9 全部收官 + 核心基础设施]
+      <n-focus>[核心基础设施:src/core/styleSheet.js|>唯一 <style id="owo-ui-rules"> 规则追加管理器（data-rule-<key> 去重 + ownerDocument 跨窗口兼容），已接入 placeholder、card-checked、radio-checked 三条规则<|]
+      <n-focus>[原子层9/9:全部单层原生 HTML + view(vnode) {}|>Surface / Icon / Typography / Button / Divider / Input / Textarea / Checkbox / Radio 全部严格单层原生标签、原生 Event 签名、全小驼峰、零别名<|]
+      <n-focus>[胶水层(Glue前缀):已建 2 个|>GlueInput（四档定高槽 + onfocusin/out 自动聚焦）与 GlueLabel（原生 <label> + :has() 自动卡片选中高亮，通吃 Checkbox/Radio/Toggle，取代 GlueRadioGroup）<|]
+      <n-focus>[新增重要待办:组件目录双读文档|>在每个组件目录下补充代码使用说明案例与参数用法表（AI 可直接阅读，同时前台预览页可直接 import 用组件渲染）<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI 当前全景（2026/12/09 · 原子层 100% 完工）：
+├── [核心 core/] colorTable.js · newColor.js · size.js · styleSheet.js(唯一 #owo-ui-rules)
+├── [原子层 9/9 ✅] Surface · Icon · Typography · Button · Divider · Input · Textarea · Checkbox · Radio
+├── [工具层 ✅] Scrollbar
+├── [胶水层 Glue*] GlueInput ✅ · GlueLabel ✅ · (待建: GlueButtonGroup · GlueFormGroup 等)
+└── [下阶段待推进] 原版 Notice(14文件) + main.js 顶层挂载 · 复合层组件 · 全仓剩余24处命名清零 · 每组件目录 AI/前台双读文档
+  </n-graph>
+</n-main>
+
+
+<n-main>
+  <n-time>[时间:2026/12/09 13:58:00]</n-time>
+  <n-mem>[记忆：胶水层全部 5 个组件（GlueInput / GlueLabel / GlueButtonGroup / GlueFormItem / GlueFormGroup）与 Tabs 规范升级均已完工，全仓所有旧 FormItem 与旧 InputField 引用已彻底切换完毕！本轮敲定两项重要架构调整：1) 确立 Glue 前缀判别标准——往 children 塞原子的空壳容器一律加 Glue 前缀（含 FormItem 正式更名为 GlueFormItem，并按啦沐达批注将 controlWidthK 改名为语义清晰的 controlWidth）；直接传数据数组(items/options)+value 开箱即用的归复合组件不加 Glue 前缀（如 Tabs）。2) 解耦弹出层依赖——下拉选择(Select)、日期时间(DateTimeInput)、下拉菜单(DropdownMenu)、颜色选择(ColorPicker)等组件内部自行管理弹出层（绝对定位浮层 + 点外部/Esc 关闭，视觉仍按规范绘制），不再强依赖 Notice，保证在无 Notice 的页面也能独立开箱使用；Notice 专注主窗体与应用级弹窗。]</n-mem>
+  <n-tasks>[总任务：1.完成全部 5 个 Glue* 胶水组件与 Tabs 升级(已执行) 2.全仓替换旧 FormItem 与旧 InputField 演示引用(已执行) 3.将不再被引用的旧 FormItem.js 与 InputField.js 归档至 _deprecated/(待执行) 4.推进复合层组件（自管弹出层，不依赖 Notice）、原版 Notice 迁入、全仓剩余命名清零与每组件目录双读文档(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[最新架构定案与完成项]
+      <n-focus>[边界1:胶水层 5/5 统一 Glue 前缀|>GlueInput · GlueLabel · GlueButtonGroup · GlueFormItem(controlWidth) · GlueFormGroup；Tabs 归回复合层保留自然名<|]
+      <n-focus>[边界2:下拉/浮层组件解耦 Notice（2026/12/09 拍板）|>Select / DateTimeInput / DropdownMenu / ColorPicker 等组件内部自管弹出层（不强依赖 Notice，无 Notice 环境亦可用）；Notice 仅负责主窗体与应用级弹窗<|]
+      <n-focus>[旧组件清零引用|>旧 src/view/common/formItem/FormItem.js 与 src/view/common/inputField/InputField.js 在 src/ 内已零引用，可安全移入 _deprecated/<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI 最新全景（2026/12/09 · 原子层 9/9 ✅ + 胶水层 5/5 ✅）：
+├── [核心 core/] colorTable.js · newColor.js · size.js · styleSheet.js(#owo-ui-rules)
+├── [原子层 9/9 ✅] Surface · Icon · Typography · Button · Divider · Input · Textarea · Checkbox · Radio
+├── [工具层 ✅] Scrollbar
+├── [胶水层 5/5 ✅] GlueInput · GlueLabel · GlueButtonGroup · GlueFormItem · GlueFormGroup
+└── [复合层] Tabs ✅ · (待推进: Select/DateTimeInput/DropdownMenu/ColorPicker 均自管弹出层不依赖 Notice · 原版 Notice 主窗体 · 双读文档 · 全仓24处命名清零)
+  </n-graph>
+</n-main>
+
+
+
+
+
+
+<n-main>
+  <n-time>[时间:2026/12/09 14:35:00]</n-time>
+  <n-mem>[记忆：因会话 token 即将耗尽，本条记录作为新会话无缝续接快照！接续 13:58 进度，本阶段完成三件事：1) 全仓 18 个文件剩余 23 处全大写下划线常量已 100% 改为小驼峰（src/ 内已清零），全部 34 页在 http://127.0.0.1:9502/ 验证无报错。2) 调研 owo_terminal/www/src/ 全部弹出层源码，确认全站 30 个文件 148 处弹出层（菜单栏、斜杠命令、引用菜单、遥控面板等）100% 全走 Notice.launch(...)。3) 啦沐达据此推翻 13:58「弹出层解耦 Notice」的临时想法，最终拍板：Notice 本来就是组件库的一部分，正式引入原版 Notice 并按 owoUI 规范修订样式，所有弹出层统一走 Notice，同时 src/main.js 效仿 owo_terminal/www/src/main.js 用 Notice 启动主窗口（开机第一启动项模式）。目前已完成第 1 步「原样复制 14 个原版 Notice 文件」与全部源码依赖审计，尚未执行 filePatcher 改写（main.js 也尚未接入，站点 :9502 保持完好可运行）。]</n-mem>
+  <n-tasks>[总任务：1.全仓 23 处全大写下划线常量改小驼峰(已执行) 2.原样复制原版 Notice 14 个文件并完成源码审计(已执行) 3.分批对 Notice 13 个文件做最小化 UI 与依赖适配，materialize.js 零改动(待执行·下会话第一步) 4.改造 src/main.js 用 Notice 启动主窗体 + 精简 Layout.js 去 Card(window) 与 CSS 变量 + 清理 index.html 硬编码滚动条样式并验证(待执行) 5.将零引用的旧 FormItem.js 与 InputField.js 移入 _deprecated/(待执行) 6.逐个重构剩余复合组件，弹出类全走 Notice.launch(待执行) 7.每组件目录补充 AI 与前台预览双读 doc.js 用法案例与参数表(待执行) 8.回头讨论组合胶囊拼接 GlueJoin 方案(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[当前精确断点:Notice 14 文件已原样复制，待分批适配]
+      <n-focus>[已复制文件清单(14个)|>src/view/common/notice.js、src/view/common/noticeBox.js、src/view/common/notice/{materialize,WindowHeader,TabBar,FloatBall,openControlPanel,PinBtn,WebWindowBtn,HeaderButtons,ConfirmBtn,MinimizeBtn,MaximizeBtn,CloseBtn}.js（来源：/Users/lambda/old_lamuda/文稿和桌面/原桌面/owo_terminal/www/src/view/common/）。当前未适配、未挂载，直接 import 会因找不到 ./box.js、./getColor.js、../setting/settingData.js 报错<|]
+      <n-focus>[Notice 适配铁律（100% 兼容回迁 owo_terminal）|>1) 严禁改动原版 Notice 的 API、参数名、zIndex 逻辑、拖拽缩放/Tab排序/closeOnClickOutside 机制与文件拆分结构，只换依赖与调 CSS 样式；2) 独立弹窗代码保留但禁用：WebWindowBtn.js 内加 const enableWebWindowOpen = false 守卫；3) settingData.fnCall("sysWinControl", ...) 与 commonData.navInset 改为可选桥接（window.settingData?.fnCall / window.commonData?.navInset），浏览器零崩溃且回迁无痛；4) 零 CSS class：.window-box 改 data-owo-notice="window"、.win-btn 改 data-owo-notice-btn="1"、.tab-item 改 data-owo-notice-tab="1"、.float-ball-capsule 改 data-owo-notice-floatball="1"、.control-panel-box 改 data-owo-notice-control="1"（closest 保留兼容旧类名）；5) 重要踩坑预警：WindowHeader.js(L167/203) 与 FloatBall.js(L154) 的 macOS 红绿灯避让仅检测 macintosh，普通 Mac 浏览器会误出左上角黑块，必须加 /electron/i.test(navigator.userAgent) 限定；6) 视觉对齐 ui.md 与 Card(variant:"window")：外壳 grayscale(1)+32px圆角+padding/gap getSize(1)rem+border(true)+shadow().alpha(0.3)（禁 border:"none" 与裸 rgba）；标题栏 getColor("main") 全胶囊+Material Icon+圆形 Button(round:true, bordered:true, diameter: isMini?5:7)；内容区 grayscale(2)+32px圆角；ConfirmBtn 用 red、MinimizeBtn 用 purple、MaximizeBtn 用 green、PinBtn 置顶 yellow/未置顶 gray、CloseBtn 用 gray<|]
+    </n-li>
+    <n-li>[下一步入口改造要点:main.js + Layout.js + index.html]
+      <n-focus>[src/main.js|>挂 window.Notice = Notice；App 顶层渲染 Level 0 满屏底布 + m(Scrollbar) + m(Notice)；App.oninit 幂等调用 Notice.launch({ sign: "owo_ui_main", group: "main_system_group", isMain: true, isWindow: true, tip: "owoUI · 色表纯函数组件库", icon: "palette", hideBtn: 2, useMinus: true, content: MainWorkspace })；MainWorkspace 内部读 m.route.get() 渲染 Layout，切路由不重建主窗体且保留浮动子窗<|]
+      <n-focus>[src/view/demo/Layout.js & index.html|>Layout.js 剥离最外层 100vh 底布、Card(variant:"window") 外壳及 --owo-scroll-* CSS 变量设置，改为纯双栏工作区内容；index.html 删除 L19-L47 硬编码 ::-webkit-scrollbar 样式（改由 main.js 顶层 m(Scrollbar) 动态接管）<|]
+    </n-li>
+    <n-li>[防遗忘规范与运维备忘]
+      <n-focus>[硬规范提醒|>全仓小驼峰（零全大写下划线/零不明缩写）；Mithril 组件用 view(vnode) {} 方法简写；零解构别名；style 仅 Surface 正式对外开放，其余组件外部用预设属性、内部组合允许 style 尾合并，ext.style 仅 console.warn 不剥离；全局样式规则唯一走 src/core/styleSheet.js(#owo-ui-rules)；胶水壳加 Glue 前缀，数据驱动复合组件不加；filePatcher 输出若被截断必须立即 read_file 对应 output.txt 检查管理员行内批注；啦沐达当前用语音输入，回复保持简明清晰；本地预览服务 http://127.0.0.1:9502/、内置浏览器 app_pbs892、终端 app_pbs654<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI 交接全景（2026/12/09 14:35 · 准备执行 Notice 适配与 main.js 挂载）：
+├── [核心 core/ ✅] colorTable.js · newColor.js · size.js · styleSheet.js(#owo-ui-rules)
+├── [原子层 9/9 ✅] Surface · Icon · Typography · Button · Divider · Input · Textarea · Checkbox · Radio
+├── [工具层 ✅] Scrollbar（待接入 main.js 替代 index.html 滚动条 CSS）
+├── [胶水层 5/5 ✅] GlueInput · GlueLabel · GlueButtonGroup · GlueFormItem · GlueFormGroup
+├── [命名规范 ✅] 全仓 UPPER_SNAKE_CASE 已 100% 清零
+├── [Notice 窗体层 ⏳ 50%] 14 个原版文件已原样复制到 src/view/common/ → 下会话直接分批适配 UI/依赖 + main.js 启动接入
+└── [后续待办] 归档旧 FormItem/InputField → 剩余复合组件（弹出层全走 Notice） → 每组件双读 doc.js → 讨论 GlueJoin
+  </n-graph>
+</n-main>
+

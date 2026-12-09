@@ -1,8 +1,8 @@
 import size from "../../core/size.js"
 import Surface from "../common/surface/Surface.js"
-import { COLOR_NAMES, group, pageShell } from "../pageBase.js"
+import { colorNames, group, pageShell } from "../pageBase.js"
 
-const LEVELS = [
+const levels = [
   { level: 0, label: "grayscale(0) · 最底层画布" },
   { level: 1, label: "grayscale(1) · 主底板 / 窗口外框 / 凹陷底轨" },
   { level: 2, label: "grayscale(2) · 分组底板 / 窗口内容底" },
@@ -27,7 +27,7 @@ export default {
                 gap: "" + size.getSize(3) + "rem"
               }
             },
-            LEVELS.map(item => m(Surface,
+            levels.map(item => m(Surface,
               {
                 level: item.level,
                 padding: 4,
@@ -119,7 +119,7 @@ export default {
                 gap: "" + size.getSize(2) + "rem"
               }
             },
-            COLOR_NAMES.map(name => m(Surface,
+            colorNames.map(name => m(Surface,
               { color: name, padding: [2, 4] },
               name
             ))

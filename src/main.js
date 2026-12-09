@@ -1,4 +1,8 @@
-import size from "./core/size.js"
+import { getSize } from "./core/size.js"
+import getColor from "./core/colorTable.js"
+import Notice from "./view/common/notice.js"
+import Nav from "./view/common/nav/Nav.js"
+import Scrollbar from "./view/common/scrollbar/Scrollbar.js"
 import Layout from "./view/demo/Layout.js"
 import surfacePage from "./view/surface/surface.js"
 import dividerPage from "./view/divider/divider.js"
@@ -35,7 +39,7 @@ import progressPage from "./view/progress/progress.js"
 import skeletonPage from "./view/skeleton/skeleton.js"
 import emptyStatePage from "./view/emptyState/emptyState.js"
 
-const GROUPS = [
+const groups = [
   {
     title: "基础与原子",
     items: [
@@ -48,8 +52,8 @@ const GROUPS = [
   {
     title: "表单与输入",
     items: [
-      { key: "formItem", title: "表单项包装", en: "Form Item", component: formItemPage },
-      { key: "inputField", title: "输入框", en: "Input Field", component: inputFieldPage },
+      { key: "formItem", title: "表单项包装", en: "GlueFormItem", component: formItemPage },
+      { key: "inputField", title: "输入框", en: "Input / GlueInput", component: inputFieldPage },
       { key: "textarea", title: "多行文本域", en: "Textarea", component: textareaPage },
       { key: "inputNumber", title: "数字步进", en: "Input Number", component: inputNumberPage },
       { key: "select", title: "下拉选择", en: "Select", component: selectPage },
@@ -97,34 +101,36 @@ const GROUPS = [
   }
 ]
 
-const SECTIONS = GROUPS.flatMap(groupItem => groupItem.items)
+const sections = groups.flatMap(groupItem => groupItem.items)
 
-const rootElement = document.createElement("div")
-document.body.appendChild(rootElement)
+window.Notice = Notice
 
-m.route.prefix = "#"
+const MainWorkspace = {
+  view() {
+    const activeSection = sections.find(section => "/" + section.key === m.route.get()) || sections[0]
 
-const App = {
-  view: () => {
-    const activeSection = SECTIONS.find(section => "/" + section.key === m.route.get()) || SECTIONS[0]
-
-    return m(Layout,
+    return m(
+      Layout,
       {
-        groups: GROUPS,
+        groups,
         activeKey: activeSection.key,
-        content: SECTIONS.map(section => m("",
+        content: sections.map(section => m(
+          "",
           {
             key: section.key,
             style: {
               display: section.key === activeSection.key ? "block" : "none",
               height: "100%",
+              borderRadius: "" + getSize(8) + "rem",
               overflowY: "auto"
             }
           },
-          m("",
+          m(
+            "",
             {
               style: {
-                padding: "0 " + size.getSize(2) + "rem " + size.getSize(4) + "rem 0"
+                padding: "" + getSize(4) + "rem",
+                boxSizing: "border-box"
               }
             },
             m(section.component)
@@ -136,4 +142,79 @@ const App = {
   }
 }
 
-m.route(rootElement, "/surface", Object.fromEntries(SECTIONS.map(section => ["/" + section.key, App])))
+const defaultNavItems = [
+  { key: "surface", name: "基础表面", icon: "home" },
+  { key: "button", name: "按钮与色表", icon: "palette" },
+  { key: "modal", name: "弹窗与 Notice", icon: "widgets" },
+  { key: "markdown", name: "Markdown", icon: "editor" },
+  { key: "settingsPanel", name: "设置面板", icon: "settings" }
+]
+
+const ensureMainWindow = () => {
+  const mainEntry = Notice.data.dataArr.find(item => item.sign === "owo_ui_main")
+  if (!mainEntry) {
+    Notice.launch({
+      sign: "owo_ui_main",
+      group: "main_system_group",
+      isMain: true,
+      isWindow: true,
+      tip: "owoUI · 色表纯函数组件库",
+      icon: "palette",
+      hideBtn: 2,
+      useMinus: true,
+      content: MainWorkspace
+    })
+    return
+  }
+  if (mainEntry._winConfig && mainEntry._winConfig.minimized) {
+    Notice.activateWindow(mainEntry._winConfig.id)
+  }
+}
+
+const App = {
+  oninit() {
+    ensureMainWindow()
+  },
+  view() {
+    const desktopTone = getColor("main").grayscale(0)
+    const activeSection = sections.find(section => "/" + section.key === m.route.get()) || sections[0]
+
+    return m(
+      "",
+      {
+        style: {
+          position: "relative",
+          width: "100vw",
+          height: "100vh",
+          overflow: "hidden",
+          background: desktopTone.toHsl(),
+          color: desktopTone.front().toHsl(),
+          transition: "background-color 300ms ease, color 300ms ease"
+        }
+      },
+      [
+        m(Scrollbar),
+        m(Notice),
+        m(
+          Nav,
+          {
+            items: defaultNavItems,
+            activeKey: activeSection.key,
+            onSelect: item => {
+              ensureMainWindow()
+              if (item && item.key) {
+                m.route.set("/" + item.key)
+              }
+            }
+          }
+        )
+      ]
+    )
+  }
+}
+
+const rootElement = document.createElement("div")
+document.body.appendChild(rootElement)
+
+m.route.prefix = "#"
+m.route(rootElement, "/surface", Object.fromEntries(sections.map(section => ["/" + section.key, App])))

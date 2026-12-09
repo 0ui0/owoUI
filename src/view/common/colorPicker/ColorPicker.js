@@ -1,12 +1,12 @@
-import size from "../../../core/size.js"
+import { getSize } from "../../../core/size.js"
 import newColor from "../../../core/newColor.js"
 import getColor, { colorNames } from "../../../core/colorTable.js"
 import Surface from "../surface/Surface.js"
-import FormItem from "../formItem/FormItem.js"
-import Modal from "../modal/Modal.js"
+import Notice from "../notice.js"
 import Icon from "../icon/Icon.js"
 
-const MONO_FONT = "\"Spline Sans Mono\", Menlo, Monaco, Consolas, monospace"
+const monoFont = "\"Spline Sans Mono\", Menlo, Monaco, Consolas, monospace"
+let pickerUid = 0
 
 // HSV (h: 0..360, s: 0..1, v: 0..1) -> RGB (0..255)
 const hsvToRgb = (h, s, v) => {
@@ -137,11 +137,14 @@ const safeParseColor = cssValue => {
   }
 }
 
-// 仿 Photoshop 色盘颜色选择器：支持 Modal 弹窗触发模式（对应 Notice）与内嵌直操模式，输出标准 newColor 对象
+// 仿 Photoshop 色盘颜色选择器：支持 Notice 浮窗触发模式与内嵌直操模式，输出标准 newColor 对象
 export default {
-  oninit: vnode => {
+  oninit(vnode) {
     const initial = safeParseColor(vnode.attrs.value || getColor("main").toHex())
     const hsv = colorToHsv(initial)
+    pickerUid += 1
+    vnode.state.noticeSign = "owo_color_picker_" + pickerUid
+    vnode.state.closeNotice = null
     vnode.state.open = false
     vnode.state.h = hsv.h
     vnode.state.s = hsv.s
@@ -155,9 +158,11 @@ export default {
     vnode.state.alphaCanvas = null
     vnode.state.lastDrawnHue = -1
     vnode.state.lastDrawnAlphaKey = ""
+    vnode.state.latestAttrs = vnode.attrs
   },
 
-  onbeforeupdate: vnode => {
+  onbeforeupdate(vnode) {
+    vnode.state.latestAttrs = vnode.attrs
     const incoming = vnode.attrs.value || ""
     if (incoming && incoming !== vnode.state.lastPropValue && !vnode.state.open) {
       const parsed = safeParseColor(incoming)
@@ -172,30 +177,37 @@ export default {
     }
   },
 
-  view: vnode => {
+  onremove(vnode) {
+    if (vnode.state.closeNotice) {
+      const closeFn = vnode.state.closeNotice
+      vnode.state.closeNotice = null
+      vnode.state.open = false
+      closeFn()
+    }
+  },
+
+  view(vnode) {
+    const state = vnode.state
+    state.latestAttrs = vnode.attrs
     const {
       label = "",
       inline = false,
-      showAlpha = true,
       disabled = false,
       title = "颜色选择器",
-      onchange = null,
       ext = {}
     } = vnode.attrs
 
-    const state = vnode.state
-    const currentColor = hsvToColor(state.h, state.s, state.v, showAlpha ? state.a : 1)
-    const originColor = safeParseColor(state.originCss)
-    const fieldTone = getColor("main").grayscale(4)
-    const panelTone = getColor("main").grayscale(3)
-    const slotTone = getColor("main").grayscale(4)
-    const whiteTone = getColor("white")
-    const blackTone = getColor("black")
+    const getCurrentColor = () => {
+      const useAlpha = state.latestAttrs.showAlpha !== false
+      return hsvToColor(state.h, state.s, state.v, useAlpha ? state.a : 1)
+    }
 
     const emitChange = colorObj => {
       const out = colorObj.opacity < 1 ? colorObj.toHsl() : colorObj.toHex()
       state.lastPropValue = out
-      if (onchange) onchange(out, colorObj)
+      if (state.latestAttrs.onchange) {
+        state.latestAttrs.onchange(out, colorObj)
+      }
     }
 
     const syncFromHsv = (nextH, nextS, nextV, nextA, emitLive) => {
@@ -203,7 +215,7 @@ export default {
       state.s = nextS
       state.v = nextV
       state.a = nextA
-      const nextColor = hsvToColor(state.h, state.s, state.v, showAlpha ? state.a : 1)
+      const nextColor = getCurrentColor()
       state.hexInput = nextColor.toHex()
       if (emitLive) emitChange(nextColor)
     }
@@ -213,17 +225,16 @@ export default {
       syncFromHsv(hsv.h, hsv.s, hsv.v, hsv.a, emitLive)
     }
 
-    // 绑定 Pointer Capture 拖拽手势
-    const bindDrag = (handler) => ({
+    const bindDrag = handler => ({
       onpointerdown: event => {
-        if (disabled) return
+        if (state.latestAttrs.disabled) return
         event.preventDefault()
         const target = event.currentTarget
         if (target.setPointerCapture) target.setPointerCapture(event.pointerId)
         handler(event, target)
       },
       onpointermove: event => {
-        if (disabled || event.buttons === 0) return
+        if (state.latestAttrs.disabled || event.buttons === 0) return
         handler(event, event.currentTarget)
       }
     })
@@ -232,19 +243,19 @@ export default {
       const rect = el.getBoundingClientRect()
       const sx = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)))
       const vy = 1 - Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)))
-      syncFromHsv(state.h, sx, vy, state.a, inline)
+      syncFromHsv(state.h, sx, vy, state.a, Boolean(state.latestAttrs.inline))
     }
 
     const handleHueDrag = (event, el) => {
       const rect = el.getBoundingClientRect()
       const ratio = Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)))
-      syncFromHsv(ratio * 360, state.s, state.v, state.a, inline)
+      syncFromHsv(ratio * 360, state.s, state.v, state.a, Boolean(state.latestAttrs.inline))
     }
 
     const handleAlphaDrag = (event, el) => {
       const rect = el.getBoundingClientRect()
       const ratio = 1 - Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height)))
-      syncFromHsv(state.h, state.s, state.v, ratio, inline)
+      syncFromHsv(state.h, state.s, state.v, ratio, Boolean(state.latestAttrs.inline))
     }
 
     const redrawCanvases = () => {
@@ -259,170 +270,75 @@ export default {
       }
     }
 
-    const rgbChannels = currentColor.channels().map(ch => Math.round(ch * 255))
+    const renderPickerBody = () => {
+      const isInline = Boolean(state.latestAttrs.inline)
+      const useAlpha = state.latestAttrs.showAlpha !== false
+      const isDisabled = Boolean(state.latestAttrs.disabled)
+      const currentColor = getCurrentColor()
+      const originColor = safeParseColor(state.originCss)
+      const fieldTone = getColor("main").grayscale(4)
+      const panelTone = getColor("main").grayscale(3)
+      const slotTone = getColor("main").grayscale(4)
+      const whiteTone = getColor("white")
+      const rgbChannels = currentColor.channels().map(ch => Math.round(ch * 255))
 
-    // PS 风格色盘主体（复用于 Modal 弹窗与 inline 内嵌两种形态）
-    const pickerBody = m("",
-      {
-        oncreate: () => redrawCanvases(),
-        onupdate: () => redrawCanvases(),
-        style: {
-          display: "flex",
-          flexDirection: "column",
-          gap: "" + size.getSize(4) + "rem"
-        }
-      },
-      [
-        // 第一行：PS 三联色盘区（二维 S×V 色盘 + 竖向色相条 + 竖向透明度条）
-        m("",
-          {
-            style: {
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "stretch",
-              gap: "" + size.getSize(3) + "rem"
-            }
-          },
-          [
-            // 1. 二维 S × V 色盘画布
-            m("",
-              {
-                ...bindDrag(handleSvDrag),
-                style: {
-                  position: "relative",
-                  flex: "1 1 " + size.getSize(52) + "rem",
-                  minWidth: "" + size.getSize(48) + "rem",
-                  height: "" + size.getSize(48) + "rem",
-                  borderRadius: "" + size.getSize(8) + "rem",
-                  border: "" + size.getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
-                  overflow: "hidden",
-                  cursor: disabled ? "not-allowed" : "crosshair",
-                  userSelect: "none",
-                  touchAction: "none"
-                }
-              },
-              [
-                m("canvas",
-                  {
-                    width: 180,
-                    height: 150,
-                    oncreate: cv => {
-                      state.svCanvas = cv.dom
-                      state.lastDrawnHue = -1
-                      drawSvCanvas(cv.dom, state.h)
-                      state.lastDrawnHue = state.h
-                    },
-                    onremove: () => { state.svCanvas = null },
-                    style: {
-                      width: "100%",
-                      height: "100%",
-                      display: "block"
-                    }
-                  }
-                ),
-                // 双环准星（外白内黑，任意明暗底色清晰可见）
-                m("span",
-                  {
-                    style: {
-                      position: "absolute",
-                      left: (state.s * 100) + "%",
-                      top: ((1 - state.v) * 100) + "%",
-                      transform: "translate(-50%, -50%)",
-                      width: "" + size.getSize(4) + "rem",
-                      height: "" + size.getSize(4) + "rem",
-                      borderRadius: "50%",
-                      border: "" + size.getSize(0.25) + "rem solid " + whiteTone.toHsl(),
-                      boxShadow: "0 0 " + size.getSize(2) + "rem " + whiteTone.shadow().alpha(0.3).toHsl(),
-                      background: currentColor.solid().toHsl(),
-                      pointerEvents: "none"
-                    }
-                  }
-                )
-              ]
-            ),
-
-            // 2. 竖向全光谱色相条（0°–360°）
-            m("",
-              {
-                ...bindDrag(handleHueDrag),
-                style: {
-                  position: "relative",
-                  width: "" + size.getSize(6) + "rem",
-                  height: "" + size.getSize(48) + "rem",
-                  borderRadius: "" + size.getSize(8) + "rem",
-                  border: "" + size.getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
-                  overflow: "hidden",
-                  cursor: disabled ? "not-allowed" : "ns-resize",
-                  flexShrink: 0,
-                  userSelect: "none",
-                  touchAction: "none"
-                }
-              },
-              [
-                m("canvas",
-                  {
-                    width: 24,
-                    height: 180,
-                    oncreate: cv => {
-                      state.hueCanvas = cv.dom
-                      drawHueCanvas(cv.dom)
-                    },
-                    onremove: () => { state.hueCanvas = null },
-                    style: {
-                      width: "100%",
-                      height: "100%",
-                      display: "block"
-                    }
-                  }
-                ),
-                m("span",
-                  {
-                    style: {
-                      position: "absolute",
-                      left: "50%",
-                      top: ((state.h / 360) * 100) + "%",
-                      transform: "translate(-50%, -50%)",
-                      width: "" + size.getSize(5) + "rem",
-                      height: "" + size.getSize(2) + "rem",
-                      borderRadius: "" + size.getSize(8) + "rem",
-                      border: "" + size.getSize(0.25) + "rem solid " + whiteTone.toHsl(),
-                      boxShadow: "0 0 " + size.getSize(2) + "rem " + whiteTone.shadow().alpha(0.3).toHsl(),
-                      pointerEvents: "none"
-                    }
-                  }
-                )
-              ]
-            ),
-
-            // 3. 竖向透明度条（可选）
-            showAlpha
-              ? m("",
+      return m(
+        "",
+        {
+          oncreate: () => redrawCanvases(),
+          onupdate: () => redrawCanvases(),
+          style: {
+            display: "flex",
+            flexDirection: "column",
+            gap: "" + getSize(4) + "rem"
+          }
+        },
+        [
+          // 第一行：PS 三联色盘区（二维 S×V 色盘 + 竖向色相条 + 竖向透明度条）
+          m(
+            "",
+            {
+              style: {
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "stretch",
+                gap: "" + getSize(3) + "rem"
+              }
+            },
+            [
+              // 1. 二维 S × V 色盘画布
+              m(
+                "",
                 {
-                  ...bindDrag(handleAlphaDrag),
+                  ...bindDrag(handleSvDrag),
                   style: {
                     position: "relative",
-                    width: "" + size.getSize(6) + "rem",
-                    height: "" + size.getSize(48) + "rem",
-                    borderRadius: "" + size.getSize(8) + "rem",
-                    border: "" + size.getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
+                    flex: "1 1 " + getSize(52) + "rem",
+                    minWidth: "" + getSize(48) + "rem",
+                    height: "" + getSize(48) + "rem",
+                    borderRadius: "" + getSize(8) + "rem",
+                    border: "" + getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
                     overflow: "hidden",
-                    cursor: disabled ? "not-allowed" : "ns-resize",
-                    flexShrink: 0,
+                    cursor: isDisabled ? "not-allowed" : "crosshair",
                     userSelect: "none",
                     touchAction: "none"
                   }
                 },
                 [
-                  m("canvas",
+                  m(
+                    "canvas",
                     {
-                      width: 24,
-                      height: 180,
+                      width: 180,
+                      height: 150,
                       oncreate: cv => {
-                        state.alphaCanvas = cv.dom
-                        state.lastDrawnAlphaKey = ""
-                        drawAlphaCanvas(cv.dom, state.h, state.s, state.v)
+                        state.svCanvas = cv.dom
+                        state.lastDrawnHue = -1
+                        drawSvCanvas(cv.dom, state.h)
+                        state.lastDrawnHue = state.h
                       },
-                      onremove: () => { state.alphaCanvas = null },
+                      onremove: () => {
+                        state.svCanvas = null
+                      },
                       style: {
                         width: "100%",
                         height: "100%",
@@ -430,316 +346,478 @@ export default {
                       }
                     }
                   ),
-                  m("span",
+                  m(
+                    "span",
                     {
                       style: {
                         position: "absolute",
-                        left: "50%",
-                        top: ((1 - state.a) * 100) + "%",
+                        left: (state.s * 100) + "%",
+                        top: ((1 - state.v) * 100) + "%",
                         transform: "translate(-50%, -50%)",
-                        width: "" + size.getSize(5) + "rem",
-                        height: "" + size.getSize(2) + "rem",
-                        borderRadius: "" + size.getSize(8) + "rem",
-                        border: "" + size.getSize(0.25) + "rem solid " + whiteTone.toHsl(),
-                        boxShadow: "0 0 " + size.getSize(2) + "rem " + whiteTone.shadow().alpha(0.3).toHsl(),
+                        width: "" + getSize(4) + "rem",
+                        height: "" + getSize(4) + "rem",
+                        borderRadius: "50%",
+                        border: "" + getSize(0.25) + "rem solid " + whiteTone.toHsl(),
+                        boxShadow: "0 0 " + getSize(2) + "rem " + whiteTone.shadow().alpha(0.3).toHsl(),
+                        background: currentColor.solid().toHsl(),
                         pointerEvents: "none"
                       }
                     }
                   )
                 ]
-              )
-              : null
-          ]
-        ),
+              ),
 
-        // 第二行：PS 新旧色对比双拼槽 + HEX 输入框 + RGB/HSL 实时读数
-        m("",
-          {
-            style: {
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "" + size.getSize(3) + "rem"
-            }
-          },
-          [
-            // 新旧色双拼对比胶囊（点击右侧原色一键还原）
-            m("",
-              {
-                style: {
-                  boxSizing: "border-box",
-                  display: "inline-flex",
-                  alignItems: "stretch",
-                  height: "" + size.getSize(9) + "rem",
-                  borderRadius: "" + size.getSize(8) + "rem",
-                  border: "" + size.getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
-                  overflow: "hidden",
-                  flexShrink: 0
-                }
-              },
-              [
-                m("span",
+              // 2. 竖向全光谱色相条（0°–360°）
+              m(
+                "",
+                {
+                  ...bindDrag(handleHueDrag),
+                  style: {
+                    position: "relative",
+                    width: "" + getSize(6) + "rem",
+                    height: "" + getSize(48) + "rem",
+                    borderRadius: "" + getSize(8) + "rem",
+                    border: "" + getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
+                    overflow: "hidden",
+                    cursor: isDisabled ? "not-allowed" : "ns-resize",
+                    flexShrink: 0,
+                    userSelect: "none",
+                    touchAction: "none"
+                  }
+                },
+                [
+                  m(
+                    "canvas",
+                    {
+                      width: 24,
+                      height: 180,
+                      oncreate: cv => {
+                        state.hueCanvas = cv.dom
+                        drawHueCanvas(cv.dom)
+                      },
+                      onremove: () => {
+                        state.hueCanvas = null
+                      },
+                      style: {
+                        width: "100%",
+                        height: "100%",
+                        display: "block"
+                      }
+                    }
+                  ),
+                  m(
+                    "span",
+                    {
+                      style: {
+                        position: "absolute",
+                        left: "50%",
+                        top: ((state.h / 360) * 100) + "%",
+                        transform: "translate(-50%, -50%)",
+                        width: "" + getSize(5) + "rem",
+                        height: "" + getSize(2) + "rem",
+                        borderRadius: "" + getSize(8) + "rem",
+                        border: "" + getSize(0.25) + "rem solid " + whiteTone.toHsl(),
+                        boxShadow: "0 0 " + getSize(2) + "rem " + whiteTone.shadow().alpha(0.3).toHsl(),
+                        pointerEvents: "none"
+                      }
+                    }
+                  )
+                ]
+              ),
+
+              // 3. 竖向透明度条（可选）
+              useAlpha
+                ? m(
+                  "",
                   {
-                    title: "新选颜色",
+                    ...bindDrag(handleAlphaDrag),
                     style: {
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: "0 " + size.getSize(4) + "rem",
-                      background: currentColor.toHsl(),
-                      color: currentColor.front().toHsl(),
-                      fontSize: "" + size.getSize(3) + "rem",
-                      lineHeight: "" + size.getSize(4) + "rem",
-                      fontWeight: 600
+                      position: "relative",
+                      width: "" + getSize(6) + "rem",
+                      height: "" + getSize(48) + "rem",
+                      borderRadius: "" + getSize(8) + "rem",
+                      border: "" + getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
+                      overflow: "hidden",
+                      cursor: isDisabled ? "not-allowed" : "ns-resize",
+                      flexShrink: 0,
+                      userSelect: "none",
+                      touchAction: "none"
                     }
                   },
-                  "新色"
-                ),
-                m("button",
-                  {
-                    type: "button",
-                    title: "点击还原初始颜色",
-                    style: {
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: "0 " + size.getSize(4) + "rem",
-                      border: "" + size.getSize(0.25) + "rem solid transparent",
-                      background: originColor.toHsl(),
-                      color: originColor.front().toHsl(),
-                      fontSize: "" + size.getSize(3) + "rem",
-                      lineHeight: "" + size.getSize(4) + "rem",
-                      fontWeight: 500,
-                      cursor: "pointer"
-                    },
-                    onclick: () => applyColorObj(originColor, inline)
-                  },
-                  "原色"
+                  [
+                    m(
+                      "canvas",
+                      {
+                        width: 24,
+                        height: 180,
+                        oncreate: cv => {
+                          state.alphaCanvas = cv.dom
+                          state.lastDrawnAlphaKey = ""
+                          drawAlphaCanvas(cv.dom, state.h, state.s, state.v)
+                        },
+                        onremove: () => {
+                          state.alphaCanvas = null
+                        },
+                        style: {
+                          width: "100%",
+                          height: "100%",
+                          display: "block"
+                        }
+                      }
+                    ),
+                    m(
+                      "span",
+                      {
+                        style: {
+                          position: "absolute",
+                          left: "50%",
+                          top: ((1 - state.a) * 100) + "%",
+                          transform: "translate(-50%, -50%)",
+                          width: "" + getSize(5) + "rem",
+                          height: "" + getSize(2) + "rem",
+                          borderRadius: "" + getSize(8) + "rem",
+                          border: "" + getSize(0.25) + "rem solid " + whiteTone.toHsl(),
+                          boxShadow: "0 0 " + getSize(2) + "rem " + whiteTone.shadow().alpha(0.3).toHsl(),
+                          pointerEvents: "none"
+                        }
+                      }
+                    )
+                  ]
                 )
-              ]
-            ),
+                : null
+            ]
+          ),
 
-            // HEX 输入框
-            m("input",
-              {
-                type: "text",
-                value: state.hexInput,
-                "aria-label": "十六进制色值",
-                style: {
-                  width: "" + size.getSize(32) + "rem",
-                  height: "" + size.getSize(9) + "rem",
-                  boxSizing: "border-box",
-                  padding: "0 " + size.getSize(4) + "rem",
-                  borderRadius: "" + size.getSize(8) + "rem",
-                  border: "" + size.getSize(0.25) + "rem solid " + fieldTone.border(true).toHsl(),
-                  boxShadow: disabled
-                    ? "none"
-                    : "inset 0 " + size.getSize(0.5) + "rem " + size.getSize(2) + "rem " + fieldTone.shadow().alpha(0.3).toHsl(),
-                  background: fieldTone.toHsl(),
-                  color: fieldTone.front().toHsl(),
-                  fontFamily: MONO_FONT,
-                  fontSize: "" + size.getSize(3) + "rem",
-                  lineHeight: "" + size.getSize(5) + "rem",
-                  outline: "none"
+          // 第二行：PS 新旧色对比双拼槽 + HEX 输入框 + RGB/HSL 实时读数
+          m(
+            "",
+            {
+              style: {
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "" + getSize(3) + "rem"
+              }
+            },
+            [
+              m(
+                "",
+                {
+                  style: {
+                    boxSizing: "border-box",
+                    display: "inline-flex",
+                    alignItems: "stretch",
+                    height: "" + getSize(9) + "rem",
+                    borderRadius: "" + getSize(8) + "rem",
+                    border: "" + getSize(0.25) + "rem solid " + panelTone.border(true).toHsl(),
+                    overflow: "hidden",
+                    flexShrink: 0
+                  }
                 },
-                oninput: event => {
-                  const val = event.target.value.trim()
-                  state.hexInput = val
-                  if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
-                    const parsed = safeParseColor(val)
-                    const hsv = colorToHsv(parsed)
-                    state.h = hsv.h
-                    state.s = hsv.s
-                    state.v = hsv.v
-                    if (inline) emitChange(hsvToColor(state.h, state.s, state.v, showAlpha ? state.a : 1))
+                [
+                  m(
+                    "span",
+                    {
+                      title: "新选颜色",
+                      style: {
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "0 " + getSize(4) + "rem",
+                        background: currentColor.toHsl(),
+                        color: currentColor.front().toHsl(),
+                        fontSize: "" + getSize(3) + "rem",
+                        lineHeight: "" + getSize(4) + "rem",
+                        fontWeight: 600
+                      }
+                    },
+                    "新色"
+                  ),
+                  m(
+                    "button",
+                    {
+                      type: "button",
+                      title: "点击还原初始颜色",
+                      style: {
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "0 " + getSize(4) + "rem",
+                        border: "" + getSize(0.25) + "rem solid transparent",
+                        background: originColor.toHsl(),
+                        color: originColor.front().toHsl(),
+                        fontSize: "" + getSize(3) + "rem",
+                        lineHeight: "" + getSize(4) + "rem",
+                        fontWeight: 500,
+                        cursor: "pointer"
+                      },
+                      onclick: () => applyColorObj(originColor, isInline)
+                    },
+                    "原色"
+                  )
+                ]
+              ),
+
+              m(
+                "input",
+                {
+                  type: "text",
+                  value: state.hexInput,
+                  "aria-label": "十六进制色值",
+                  style: {
+                    width: "" + getSize(32) + "rem",
+                    height: "" + getSize(9) + "rem",
+                    boxSizing: "border-box",
+                    padding: "0 " + getSize(4) + "rem",
+                    borderRadius: "" + getSize(8) + "rem",
+                    border: "" + getSize(0.25) + "rem solid " + fieldTone.border(true).toHsl(),
+                    boxShadow: isDisabled
+                      ? "none"
+                      : "inset 0 " + getSize(0.5) + "rem " + getSize(2) + "rem " + fieldTone.shadow().alpha(0.3).toHsl(),
+                    background: fieldTone.toHsl(),
+                    color: fieldTone.front().toHsl(),
+                    fontFamily: monoFont,
+                    fontSize: "" + getSize(3) + "rem",
+                    lineHeight: "" + getSize(5) + "rem",
+                    outline: "none"
+                  },
+                  oninput: event => {
+                    const val = event.target.value.trim()
+                    state.hexInput = val
+                    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
+                      const parsed = safeParseColor(val)
+                      const hsv = colorToHsv(parsed)
+                      state.h = hsv.h
+                      state.s = hsv.s
+                      state.v = hsv.v
+                      if (isInline) emitChange(getCurrentColor())
+                    }
                   }
                 }
-              }
-            ),
+              ),
 
-            // 实时 RGB / HSL / 透明度读数胶囊（由 Surface 原子承载）
-            m(Surface,
-              {
-                level: 4,
-                padding: [2, 4],
-                style: {
-                  flex: "1 1 100%",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: "" + size.getSize(2) + "rem " + size.getSize(4) + "rem",
-                  fontFamily: MONO_FONT,
-                  fontSize: "" + size.getSize(3) + "rem",
-                  lineHeight: "" + size.getSize(4) + "rem",
-                  boxShadow: "inset 0 " + size.getSize(0.5) + "rem " + size.getSize(2) + "rem " + slotTone.shadow().alpha(0.3).toHsl()
-                }
-              },
-              [
-                m("span", "RGB " + rgbChannels.join(", ")),
-                m("span", "HSL " + Math.round(currentColor.hue) + "° " + Math.round(currentColor.s) + "% " + Math.round(currentColor.l) + "%"),
-                showAlpha ? m("span", "A " + Math.round(state.a * 100) + "%") : null
-              ]
-            )
-          ]
-        ),
-
-        // 第三行：colorTable 十一组预设基色快捷色点
-        m("",
-          {
-            style: {
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "" + size.getSize(2) + "rem",
-              padding: "0 " + size.getSize(1) + "rem"
-            }
-          },
-          [
-            m("span",
-              {
-                style: {
-                  fontSize: "" + size.getSize(3) + "rem",
-                  lineHeight: "" + size.getSize(4) + "rem",
-                  color: panelTone.front().alpha(0.68).toHsl()
-                }
-              },
-              "主题色表"
-            ),
-            ...colorNames.map(name => m("button",
-              {
-                type: "button",
-                title: "选取 " + name,
-                "aria-label": "选取 " + name,
-                style: {
-                  width: "" + size.getSize(6) + "rem",
-                  height: "" + size.getSize(6) + "rem",
-                  padding: 0,
-                  borderRadius: "50%",
-                  border: "" + size.getSize(0.25) + "rem solid " + getColor(name).shadow().toHsl(),
-                  background: getColor(name).toHsl(),
-                  cursor: "pointer"
+              m(
+                Surface,
+                {
+                  level: 4,
+                  padding: [2, 4],
+                  style: {
+                    flex: "1 1 100%",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "" + getSize(2) + "rem " + getSize(4) + "rem",
+                    fontFamily: monoFont,
+                    fontSize: "" + getSize(3) + "rem",
+                    lineHeight: "" + getSize(4) + "rem",
+                    boxShadow: "inset 0 " + getSize(0.5) + "rem " + getSize(2) + "rem " + slotTone.shadow().alpha(0.3).toHsl()
+                  }
                 },
-                onclick: () => applyColorObj(getColor(name), inline)
+                [
+                  m("span", "RGB " + rgbChannels.join(", ")),
+                  m("span", "HSL " + Math.round(currentColor.hue) + "° " + Math.round(currentColor.s) + "% " + Math.round(currentColor.l) + "%"),
+                  useAlpha ? m("span", "A " + Math.round(state.a * 100) + "%") : null
+                ]
+              )
+            ]
+          ),
+
+          // 第三行：colorTable 十一组预设基色快捷色点
+          m(
+            "",
+            {
+              style: {
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "" + getSize(2) + "rem",
+                padding: "0 " + getSize(1) + "rem"
               }
-            ))
-          ]
-        )
-      ]
-    )
+            },
+            [
+              m(
+                "span",
+                {
+                  style: {
+                    fontSize: "" + getSize(3) + "rem",
+                    lineHeight: "" + getSize(4) + "rem",
+                    color: panelTone.front().alpha(0.68).toHsl()
+                  }
+                },
+                "主题色表"
+              ),
+              ...colorNames.map(name => m(
+                "button",
+                {
+                  type: "button",
+                  title: "选取 " + name,
+                  "aria-label": "选取 " + name,
+                  style: {
+                    width: "" + getSize(6) + "rem",
+                    height: "" + getSize(6) + "rem",
+                    padding: 0,
+                    borderRadius: "50%",
+                    border: "" + getSize(0.25) + "rem solid " + getColor(name).shadow().toHsl(),
+                    background: getColor(name).toHsl(),
+                    cursor: "pointer"
+                  },
+                  onclick: () => applyColorObj(getColor(name), isInline)
+                }
+              ))
+            ]
+          )
+        ]
+      )
+    }
 
     // 内嵌直操形态（由 Surface 原子承载）
     if (inline) {
-      return m(Surface,
+      return m(
+        Surface,
         {
           level: 3,
           padding: 3,
           style: {
             width: "100%",
-            maxWidth: "" + size.getSize(120) + "rem"
+            maxWidth: "" + getSize(120) + "rem"
           },
           ext
         },
-        pickerBody
+        renderPickerBody()
       )
     }
 
-    // 弹窗触发形态（胶囊表单控件 + Modal 浮窗）
-    return m("",
+    const currentColor = getCurrentColor()
+    const fieldTone = getColor("main").grayscale(4)
+
+    const openNoticePicker = () => {
+      if (disabled) return
+      state.originCss = currentColor.toHsl()
+      state.open = true
+
+      Notice.launch({
+        sign: state.noticeSign,
+        tip: title,
+        icon: "palette",
+        hideBtn: 0,
+        useMinus: false,
+        confirm: () => {
+          const confirmed = getCurrentColor()
+          emitChange(confirmed)
+          state.originCss = confirmed.toHsl()
+          state.open = false
+          state.closeNotice = null
+        },
+        cancel: () => {
+          applyColorObj(safeParseColor(state.originCss), false)
+          state.open = false
+          state.closeNotice = null
+        },
+        content: {
+          view(noticeVnode) {
+            state.closeNotice = noticeVnode.attrs.delete
+            return m(
+              "",
+              {
+                style: {
+                  padding: "" + getSize(3) + "rem",
+                  width: "" + getSize(120) + "rem",
+                  maxWidth: "100%",
+                  boxSizing: "border-box"
+                }
+              },
+              renderPickerBody()
+            )
+          }
+        }
+      })
+    }
+
+    // 弹窗触发形态（胶囊表单控件 + Notice 浮窗）
+    return m(
+      "",
       {
         style: {
           display: "inline-flex",
           flexDirection: "column",
-          gap: "" + size.getSize(1) + "rem"
+          gap: "" + getSize(1) + "rem"
         },
         ...ext
       },
       [
         label
-          ? m("span",
+          ? m(
+            "span",
             {
               style: {
-                fontSize: "" + size.getSize(3) + "rem",
-                lineHeight: "" + size.getSize(4) + "rem",
+                fontSize: "" + getSize(3) + "rem",
+                lineHeight: "" + getSize(4) + "rem",
                 fontWeight: 500,
                 color: "inherit",
                 opacity: 0.75,
-                paddingLeft: "" + size.getSize(2) + "rem"
+                paddingLeft: "" + getSize(2) + "rem"
               }
             },
             label
           )
           : null,
-        m("button",
+        m(
+          "button",
           {
             type: "button",
             disabled,
             style: {
               display: "inline-flex",
               alignItems: "center",
-              gap: "" + size.getSize(3) + "rem",
+              gap: "" + getSize(3) + "rem",
               boxSizing: "border-box",
-              height: "" + size.getSize(9) + "rem",
-              padding: "0 " + size.getSize(4) + "rem",
-              borderRadius: "" + size.getSize(8) + "rem",
-              border: "" + size.getSize(0.25) + "rem solid " + fieldTone.border(true).toHsl(),
+              height: "" + getSize(9) + "rem",
+              padding: "0 " + getSize(4) + "rem",
+              borderRadius: "" + getSize(8) + "rem",
+              border: "" + getSize(0.25) + "rem solid " + fieldTone.border(true).toHsl(),
               boxShadow: disabled
                 ? "none"
-                : "inset 0 " + size.getSize(0.5) + "rem " + size.getSize(2) + "rem " + fieldTone.shadow().alpha(0.3).toHsl(),
+                : "inset 0 " + getSize(0.5) + "rem " + getSize(2) + "rem " + fieldTone.shadow().alpha(0.3).toHsl(),
               background: fieldTone.toHsl(),
               color: fieldTone.front().toHsl(),
               cursor: disabled ? "not-allowed" : "pointer",
               opacity: disabled ? 0.48 : 1
             },
-            onclick: () => {
-              if (disabled) return
-              state.originCss = currentColor.toHsl()
-              state.open = true
-            }
+            onclick: openNoticePicker
           },
           [
-            m("span",
+            m(
+              "span",
               {
                 style: {
-                  width: "" + size.getSize(5) + "rem",
-                  height: "" + size.getSize(5) + "rem",
+                  width: "" + getSize(5) + "rem",
+                  height: "" + getSize(5) + "rem",
                   borderRadius: "50%",
-                  border: "" + size.getSize(0.25) + "rem solid " + currentColor.shadow().toHsl(),
+                  border: "" + getSize(0.25) + "rem solid " + currentColor.shadow().toHsl(),
                   background: currentColor.toHsl(),
                   flexShrink: 0
                 }
               }
             ),
-            m("span",
+            m(
+              "span",
               {
                 style: {
-                  fontFamily: MONO_FONT,
-                  fontSize: "" + size.getSize(3) + "rem",
-                  lineHeight: "" + size.getSize(5) + "rem"
+                  fontFamily: monoFont,
+                  fontSize: "" + getSize(3) + "rem",
+                  lineHeight: "" + getSize(5) + "rem"
                 }
               },
               currentColor.toHex().toUpperCase()
             ),
-            m(Icon, { name: "palette", size: 5 })
+            m(
+              Icon,
+              {
+                name: "palette",
+                size: 5
+              }
+            )
           ]
-        ),
-        m(Modal,
-          {
-            open: state.open,
-            title,
-            icon: "palette",
-            widthK: 120,
-            bodyPadding: 3,
-            onConfirm: () => {
-              emitChange(currentColor)
-              state.originCss = currentColor.toHsl()
-              state.open = false
-            },
-            onClose: () => {
-              applyColorObj(originColor, false)
-              state.open = false
-            }
-          },
-          pickerBody
         )
       ]
     )

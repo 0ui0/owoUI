@@ -1,15 +1,16 @@
 import size from "../../core/size.js"
-import FormItem from "../common/formItem/FormItem.js"
+import GlueFormItem from "../common/glueFormItem/GlueFormItem.js"
 import Surface from "../common/surface/Surface.js"
 import Divider from "../common/divider/Divider.js"
 import SettingsPanel from "../common/settingsPanel/SettingsPanel.js"
-import InputField from "../common/inputField/InputField.js"
+import Input from "../common/input/Input.js"
 import Select from "../common/select/Select.js"
 import InputNumber from "../common/inputNumber/InputNumber.js"
 import Textarea from "../common/textarea/Textarea.js"
 import Toggle from "../common/toggle/Toggle.js"
 import Button from "../common/button/Button.js"
 import Radio from "../common/radio/Radio.js"
+import GlueLabel from "../common/glueLabel/GlueLabel.js"
 import Tag from "../common/tag/Tag.js"
 import { group, pageShell } from "../pageBase.js"
 
@@ -28,7 +29,7 @@ export default () => {
 
   return {
     view: () => pageShell(
-      "表单项包装器 FormItem",
+      "表单项包装器 GlueFormItem",
       "默认使用 iOS 单行排布；当窗口收窄导致单行排不下时，右侧控件自动折到下一行并继续保持右对齐（纯 CSS Flex 零抖动）。",
       [
         group(
@@ -115,7 +116,7 @@ export default () => {
                           radius: true,
                           fill: true
                         },
-                        m(FormItem,
+                        m(GlueFormItem,
                           {
                             layout: "auto",
                             label: "工作区名称",
@@ -129,7 +130,7 @@ export default () => {
                               },
                               checkTipStr
                             ),
-                            controlWidthK: 64
+                            controlWidth: 64
                           },
                           [
                             m("",
@@ -139,12 +140,13 @@ export default () => {
                                   minWidth: 0
                                 }
                               },
-                              m(InputField,
+                              m(
+                                Input,
                                 {
                                   value: workspaceName,
                                   placeholder: "输入名称",
-                                  oninput: val => {
-                                    workspaceName = val
+                                  oninput: event => {
+                                    workspaceName = event.target.value
                                   }
                                 }
                               )
@@ -198,12 +200,12 @@ export default () => {
                           }
                         },
                         [
-                          m(FormItem,
+                          m(GlueFormItem,
                             {
                               layout: "auto",
                               label: "部署地域",
                               required: true,
-                              controlWidthK: 56
+                              controlWidth: 56
                             },
                             m(Select,
                               {
@@ -221,11 +223,11 @@ export default () => {
                             )
                           ),
                           m(Divider),
-                          m(FormItem,
+                          m(GlueFormItem,
                             {
                               layout: "auto",
                               label: "最大并发任务",
-                              controlWidthK: 36
+                              controlWidth: 36
                             },
                             m(InputNumber,
                               {
@@ -239,20 +241,21 @@ export default () => {
                             )
                           ),
                           m(Divider),
-                          m(FormItem,
+                          m(GlueFormItem,
                             {
                               layout: "auto",
                               label: "告警通知邮箱",
                               required: true,
                               error: emailVal.includes("@") ? "" : "请输入有效的电子邮箱地址（需包含 @ 符号）",
-                              controlWidthK: 56
+                              controlWidth: 56
                             },
-                            m(InputField,
+                            m(
+                              Input,
                               {
                                 value: emailVal,
-                                error: emailVal.includes("@") ? "" : " ",
-                                oninput: val => {
-                                  emailVal = val
+                                error: !emailVal.includes("@"),
+                                oninput: event => {
+                                  emailVal = event.target.value
                                 }
                               }
                             )
@@ -288,7 +291,7 @@ export default () => {
                           radius: true,
                           fill: true
                         },
-                        m(FormItem,
+                        m(GlueFormItem,
                           {
                             layout: "auto",
                             label: "健康检查失败时自动回滚"
@@ -332,20 +335,21 @@ export default () => {
                           radius: true,
                           fill: true
                         },
-                        m(FormItem,
+                        m(GlueFormItem,
                           {
                             layout: "vertical",
                             label: "变更说明",
                             extra: "选填"
                           },
-                          m(Textarea,
+                          m(
+                            Textarea,
                             {
                               value: remarkStr,
                               rows: 3,
-                              maxLength: 120,
+                              maxlength: 120,
                               placeholder: "填写本次变更摘要...",
-                              oninput: val => {
-                                remarkStr = val
+                              oninput: event => {
+                                remarkStr = event.target.value
                               }
                             }
                           )
@@ -387,46 +391,74 @@ export default () => {
                 }
               },
               [
-                m(FormItem,
+                m(GlueFormItem,
                   {
                     layout: "horizontal",
                     label: "项目代号",
                     required: true,
                     hint: "仅允许小写字母与连字符"
                   },
-                  m(InputField,
+                  m(
+                    Input,
                     {
                       value: projectCodeStr,
                       placeholder: "例如 owo-ui-core",
-                      oninput: val => {
-                        projectCodeStr = val
+                      oninput: event => {
+                        projectCodeStr = event.target.value
                       }
                     }
                   )
                 ),
-                m(FormItem,
+                m(GlueFormItem,
                   {
                     layout: "horizontal",
                     label: "发布环境",
                     required: true,
                     hint: "生产环境变更将自动生成回滚快照"
                   },
-                  m(Radio,
+                  m(
+                    "",
                     {
-                      direction: "horizontal",
-                      value: deployEnv,
-                      options: [
-                        { value: "dev", label: "开发环境" },
-                        { value: "staging", label: "预发环境" },
-                        { value: "prod", label: "生产环境" }
-                      ],
-                      onchange: val => {
-                        deployEnv = val
+                      role: "radiogroup",
+                      style: {
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "" + size.getSize(3) + "rem"
                       }
-                    }
+                    },
+                    [
+                      {
+                        value: "dev",
+                        label: "开发环境"
+                      },
+                      {
+                        value: "staging",
+                        label: "预发环境"
+                      },
+                      {
+                        value: "prod",
+                        label: "生产环境"
+                      }
+                    ].map(opt => m(
+                      GlueLabel,
+                      {
+                        label: opt.label
+                      },
+                      m(
+                        Radio,
+                        {
+                          name: "formitem-deploy-env",
+                          value: opt.value,
+                          checked: deployEnv === opt.value,
+                          onchange: event => {
+                            deployEnv = event.target.value
+                          }
+                        }
+                      )
+                    ))
                   )
                 ),
-                m(FormItem,
+                m(GlueFormItem,
                   {
                     layout: "horizontal",
                     label: "失败重试次数",

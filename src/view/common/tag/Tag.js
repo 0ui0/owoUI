@@ -2,7 +2,7 @@ import size from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
 import Icon from "../icon/Icon.js"
 
-const SIZE_MAP = {
+const sizeMap = {
   mini: { heightK: 6, padX: 2, fontK: 3, iconK: 3 },
   small: { heightK: 8, padX: 3, fontK: 3, iconK: 4 }
 }
@@ -22,7 +22,7 @@ export default {
       ext = {}
     } = vnode.attrs
 
-    const spec = SIZE_MAP[sizeName] || SIZE_MAP.mini
+    const spec = sizeMap[sizeName] || sizeMap.mini
     const tone = getColor(color)
     const isLightBase = getColor("black").l > 50
     const softFg = isLightBase ? tone.with({ l: Math.min(34, tone.l) }) : tone.with({ l: Math.max(76, tone.l) })

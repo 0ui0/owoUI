@@ -4,7 +4,7 @@ import Surface from "../surface/Surface.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
-const ICON_BY_COLOR = {
+const iconByColor = {
   blue: "info",
   green: "check_circle",
   orange: "warning",
@@ -27,7 +27,7 @@ export default {
 
     const tone = getColor(color)
     const fg = tone.front()
-    const iconName = icon || ICON_BY_COLOR[color] || "info"
+    const iconName = icon || iconByColor[color] || "info"
 
     return m(Surface,
       {
