@@ -152,6 +152,11 @@ const defaultNavItems = [
   { key: "settingsPanel", name: "设置面板", icon: "settings" }
 ]
 
+const githubRepoUi = "https://github.com/0ui0/owoUI"
+const githubRepoTerminal = "https://github.com/0ui0/owo_terminal_public"
+
+const githubSvgHtml = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:block"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>'
+
 const openAboutWindow = () => {
   Notice.launch({
     sign: "owo_ui_about",
@@ -162,17 +167,24 @@ const openAboutWindow = () => {
     content: {
       view() {
         const palette = colorPalettes[getPaletteName()]
+        const linkCardTone = getColor("main").grayscale(3)
+        const linkAccent = getColor("blue")
+        const repos = [
+          { label: "宅喵 UI（owoUI）", url: githubRepoUi },
+          { label: "宅喵终端（owo_terminal）", url: githubRepoTerminal }
+        ]
+
         return m(
           "",
           {
             style: {
               padding: "" + getSize(4) + "rem",
-              width: "" + getSize(76) + "rem",
+              width: "" + getSize(86) + "rem",
               maxWidth: "100%",
               boxSizing: "border-box",
               display: "flex",
               flexDirection: "column",
-              gap: "" + getSize(2) + "rem",
+              gap: "" + getSize(2.5) + "rem",
               fontSize: "" + getSize(3.5) + "rem",
               lineHeight: "" + getSize(5) + "rem"
             }
@@ -180,7 +192,65 @@ const openAboutWindow = () => {
           [
             m("", { style: { fontWeight: 600, fontSize: "" + getSize(4) + "rem" } }, "owoUI · 色表纯函数组件库"),
             m("", { style: { opacity: 0.78 } }, "当前色表：" + (palette ? palette.label : "平静") + " · " + (newColor.isLight ? "浅色" : "暗色") + " · " + (newColor.toneMode === "bright" ? "清透" : "护眼")),
-            m("", { style: { opacity: 0.68 } }, "纯 Mithril 函数式组件、全色表对象流转与 Notice 浮窗桌面体系。")
+            m("", { style: { opacity: 0.68 } }, "纯 Mithril 函数式组件、全色表对象流转与 Notice 浮窗桌面体系。"),
+            m(
+              "",
+              {
+                style: {
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "" + getSize(2) + "rem",
+                  marginTop: "" + getSize(1) + "rem"
+                }
+              },
+              repos.map(repo => m(
+                "a",
+                {
+                  href: repo.url,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  style: {
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "" + getSize(0.5) + "rem",
+                    padding: "" + getSize(2.5) + "rem " + getSize(3) + "rem",
+                    borderRadius: "" + getSize(8) + "rem",
+                    background: linkCardTone.toHsl(),
+                    color: linkCardTone.front().toHsl(),
+                    textDecoration: "none"
+                  }
+                },
+                [
+                  m(
+                    "span",
+                    {
+                      style: {
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "" + getSize(1.5) + "rem",
+                        fontWeight: 600
+                      }
+                    },
+                    [
+                      m.trust(githubSvgHtml),
+                      m("span", repo.label)
+                    ]
+                  ),
+                  m(
+                    "span",
+                    {
+                      style: {
+                        fontSize: "" + getSize(3) + "rem",
+                        lineHeight: "" + getSize(4) + "rem",
+                        color: linkAccent.toHsl(),
+                        wordBreak: "break-all"
+                      }
+                    },
+                    repo.url
+                  )
+                ]
+              ))
+            )
           ]
         )
       }
@@ -289,6 +359,14 @@ const ensureMainWindow = () => {
       tip: "owoUI · 色表纯函数组件库",
       icon: "palette",
       titleBar: MainTitleBar,
+      headerButtons: [
+        {
+          color: "gray",
+          title: "GitHub · 宅喵 UI (owoUI)",
+          icon: githubSvgHtml,
+          onclick: () => window.open(githubRepoUi, "_blank", "noopener,noreferrer")
+        }
+      ],
       hideBtn: 2,
       useMinus: true,
       content: MainWorkspace
