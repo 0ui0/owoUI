@@ -158,7 +158,7 @@ export default function () {
       const totalCount = effectiveItems.length + programItems.length
       const isNarrowViewport = window.innerWidth < 640
       const shrinkRate = totalCount > 8 ? Math.max(0.68, 8 / totalCount) : 1
-      const baseSizeRem = (isMini ? 2.8 : isNarrowViewport ? 3.8 : 4.4) * shrinkRate
+      const baseSizeRem = getSize(isMini ? 6 : isNarrowViewport ? 8 : 9) * shrinkRate
       const maxScale = isMini ? 1.24 : isNarrowViewport ? 1.32 : 1.48
       const waveRadiusPx = isMini ? 76 : isNarrowViewport ? 90 : 118
       const shellTone = getColor("main").grayscale(1)
@@ -256,7 +256,7 @@ export default function () {
                 alignItems: "flex-end",
                 overflow: "visible",
                 gap: "" + getSize(isMini ? 1 : 1.5) + "rem",
-                padding: "" + getSize(isMini ? 1.5 : 2) + "rem " + getSize(isMini ? 2 : 3) + "rem " + getSize(1) + "rem",
+                padding: "" + getSize(3) + "rem",
                 borderRadius: "" + getSize(8) + "rem",
                 background: shellTone.alpha(0.58).toHsl(),
                 color: shellTone.front().toHsl(),

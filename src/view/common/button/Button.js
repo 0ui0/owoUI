@@ -1,5 +1,6 @@
 import { getSize } from "../../../core/size.js"
 import getColor from "../../../core/colorTable.js"
+import { ensureStyleRule } from "../../../core/styleSheet.js"
 
 const sizePresets = {
   mini: {
@@ -25,7 +26,7 @@ const sizePresets = {
 }
 
 // 按钮原子组件：全色均由 colorTable 派生，零表外杂色，零色相偏离
-// bordered 默认为 true，开启时施加同色相 shadow() 深色压边（深浅模式皆沉稳不泛白）
+// bordered 默认为 true，开启时施加同色相 border() 边框色，shadow() 专用于投影
 const resolvePalette = (color, variant, bordered) => {
   const baseColor = typeof color === "object"
     ? color
@@ -38,13 +39,15 @@ const resolvePalette = (color, variant, bordered) => {
     : baseColor.with({
       l: Math.max(76, baseColor.l)
     })
+  const border = baseColor.border()
   const shadow = baseColor.shadow()
 
   if (variant === "soft") {
     return {
       background: baseColor.alpha(0.18),
+      hoverBackground: baseColor.alpha(0.3),
       color: softText,
-      borderColor: bordered ? shadow : null,
+      borderColor: bordered ? border : null,
       shadow
     }
   }
@@ -52,6 +55,7 @@ const resolvePalette = (color, variant, bordered) => {
   if (variant === "outline") {
     return {
       background: null,
+      hoverBackground: baseColor.alpha(0.14),
       color: softText,
       borderColor: baseColor,
       shadow
@@ -61,6 +65,7 @@ const resolvePalette = (color, variant, bordered) => {
   if (variant === "ghost") {
     return {
       background: null,
+      hoverBackground: baseColor.alpha(0.14),
       color: color === "gray" ? null : softText,
       borderColor: null,
       shadow
@@ -69,8 +74,11 @@ const resolvePalette = (color, variant, bordered) => {
 
   return {
     background: baseColor,
+    hoverBackground: baseColor.with({
+      l: isLightBase ? Math.max(12, baseColor.l - 5) : Math.min(88, baseColor.l + 6)
+    }),
     color: baseColor.front(),
-    borderColor: bordered ? shadow : null,
+    borderColor: bordered ? border : null,
     shadow
   }
 }
@@ -111,12 +119,23 @@ export default {
     const shadowCss = palette.borderColor !== null
       ? "0 0 " + getSize(2) + "rem " + palette.shadow.alpha(0.3).toHsl()
       : "none"
+    const hoverShadowCss = palette.borderColor !== null
+      ? "0 " + getSize(0.5) + "rem " + getSize(2.5) + "rem " + palette.shadow.alpha(0.38).toHsl()
+      : "none"
 
     return m(
       "button",
       {
         type,
         disabled,
+        "data-owo-btn": "",
+        oncreate: elVnode => {
+          ensureStyleRule(
+            elVnode.dom.ownerDocument,
+            "btn-interact",
+            "@media (hover: hover) { [data-owo-btn]:not(:disabled):hover { background: var(--owo-btn-hover-bg) !important; box-shadow: var(--owo-btn-hover-shadow) !important; transform: translateY(-0.15rem); } }\n[data-owo-btn]:not(:disabled):active { opacity: 0.82 !important; box-shadow: none !important; transform: translateY(0); }"
+          )
+        },
         style: {
           boxSizing: "border-box",
           fontSize: "" + getSize(actualFontSize) + "rem",
@@ -145,25 +164,12 @@ export default {
           opacity: disabled ? 0.45 : 1,
           userSelect: "none",
           whiteSpace: "nowrap",
-          transition: "opacity 200ms ease, background-color 200ms ease, box-shadow 150ms ease",
+          transition: "opacity 180ms ease, background 180ms ease, box-shadow 160ms ease, transform 160ms ease",
+          "--owo-btn-hover-bg": palette.hoverBackground.toHsl(),
+          "--owo-btn-hover-shadow": hoverShadowCss,
           ...style
         },
         onclick: disabled ? null : onclick,
-        onpointerdown: event => {
-          if (disabled) return
-          event.currentTarget.style.opacity = "0.82"
-          event.currentTarget.style.boxShadow = "none"
-        },
-        onpointerup: event => {
-          if (disabled) return
-          event.currentTarget.style.opacity = "1"
-          event.currentTarget.style.boxShadow = shadowCss
-        },
-        onpointerleave: event => {
-          if (disabled) return
-          event.currentTarget.style.opacity = "1"
-          event.currentTarget.style.boxShadow = shadowCss
-        },
         ...ext
       },
       vnode.children

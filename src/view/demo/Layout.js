@@ -1,6 +1,6 @@
 import { getSize } from "../../core/size.js"
 import newColor from "../../core/newColor.js"
-import getColor, { setColor } from "../../core/colorTable.js"
+import getColor, { setColor, colorPalettes, paletteNames, getPaletteName, getPaletteBase, setPalette } from "../../core/colorTable.js"
 import Button from "../common/button/Button.js"
 import Surface from "../common/surface/Surface.js"
 import Avatar from "../common/avatar/Avatar.js"
@@ -8,18 +8,15 @@ import Divider from "../common/divider/Divider.js"
 import Icon from "../common/icon/Icon.js"
 import renderSidebarIcon from "./sidebarIcons.js"
 
-// 初始基准色备份（首次加载时记录原色表值，绝不硬编码任何裸十六进制）
-const initialBlack = getColor("black").toHsl()
-const initialMain = getColor("main").toHsl()
-const mainSwapNames = ["red", "orange", "yellow", "green", "blue", "purple"]
+const mainSwapNames = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "white", "black"]
 
 const narrowThreshold = 720
 const railWidth = 15
 const expandedWidth = 68
 const panelGap = 4
 
-// 默认启用亮色主题（将 black 同色相调亮至 96，切回暗色时还原 initialBlack）
-setColor("black", getColor("black").with({ l: 96 }).toHsl())
+// 默认启用亮色主题（将 black 同色相调亮至 96，全程传递颜色对象）
+setColor("black", getColor("black").with({ l: 96 }))
 
 export default {
   oninit(vnode) {
@@ -92,7 +89,7 @@ export default {
           flex: "1 1 0",
           minHeight: 0,
           height: "100%",
-          padding: "" + getSize(isNarrow ? 3 : 4) + "rem",
+          padding: "" + getSize(3) + "rem",
           boxSizing: "border-box",
           display: "flex",
           flexWrap: "nowrap",
@@ -266,10 +263,11 @@ export default {
                           color: "main",
                           bordered: true,
                           onclick: () => {
+                            const darkBaseColor = getPaletteBase().colors.black
                             if (isLightMapped) {
-                              setColor("black", initialBlack)
+                              setColor("black", darkBaseColor)
                             } else {
-                              setColor("black", getColor("black").with({ l: 96 }).toHsl())
+                              setColor("black", darkBaseColor.with({ l: 96 }))
                             }
                           }
                         },
@@ -304,7 +302,7 @@ export default {
                 ]
               ),
 
-            // 色表与灰阶控制条（窄态收起时隐藏，展开后完整可用）
+            // 双行对齐色盘（平静 / 活力两套色表逐列对应，一步直达任意色系与主色）
             isCollapsedRail
               ? null
               : m(
@@ -314,61 +312,91 @@ export default {
                   padding: [2, 3],
                   style: {
                     display: "flex",
-                    alignItems: "center",
-                    gap: "" + getSize(1) + "rem"
+                    flexDirection: "column",
+                    gap: "" + getSize(1.5) + "rem"
                   }
                 },
-                [
-                  m(
+                paletteNames.map(pName => {
+                  const palette = colorPalettes[pName]
+                  const isActivePalette = getPaletteName() === pName
+                  return m(
                     "",
                     {
                       style: {
-                        fontSize: "" + getSize(3) + "rem",
-                        lineHeight: "" + getSize(4) + "rem",
-                        color: "inherit",
-                        opacity: 0.7,
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        marginRight: "auto"
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "" + getSize(1) + "rem"
                       }
                     },
-                    "主色"
-                  ),
-                  m(
-                    "button",
-                    {
-                      type: "button",
-                      title: "还原初始 main",
-                      style: {
-                        width: "" + getSize(5) + "rem",
-                        height: "" + getSize(5) + "rem",
-                        padding: 0,
-                        borderRadius: "50%",
-                        border: "" + getSize(0.25) + "rem solid " + main.shadow().toHsl(),
-                        background: initialMain,
-                        cursor: "pointer"
-                      },
-                      onclick: () => setColor("main", initialMain)
-                    }
-                  ),
-                  ...mainSwapNames.map(name => m(
-                    "button",
-                    {
-                      type: "button",
-                      title: "将 main 映射为 " + name,
-                      style: {
-                        width: "" + getSize(5) + "rem",
-                        height: "" + getSize(5) + "rem",
-                        padding: 0,
-                        borderRadius: "50%",
-                        border: "" + getSize(0.25) + "rem solid " + getColor(name).shadow().toHsl(),
-                        background: getColor(name).toHsl(),
-                        cursor: "pointer"
-                      },
-                      onclick: () => setColor("main", getColor(name).toHsl())
-                    }
-                  ))
-                ]
+                    [
+                      m(
+                        "span",
+                        {
+                          "aria-hidden": "true",
+                          style: {
+                            width: "" + getSize(1) + "rem",
+                            height: "" + getSize(3.5) + "rem",
+                            borderRadius: "" + getSize(8) + "rem",
+                            background: isActivePalette ? palette.colors.main.toHsl() : "transparent",
+                            flexShrink: 0,
+                            transition: "background-color 180ms ease"
+                          }
+                        }
+                      ),
+                      m(
+                        Button,
+                        {
+                          size: "mini",
+                          color: palette.colors.main,
+                          variant: "solid",
+                          bordered: true,
+                          onclick: () => setPalette(pName),
+                          ext: {
+                            title: "切换到" + palette.label + "默认主色"
+                          }
+                        },
+                        palette.label
+                      ),
+                      m(
+                        "",
+                        {
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "" + getSize(0.5) + "rem",
+                            marginLeft: "auto"
+                          }
+                        },
+                        mainSwapNames.map(name => {
+                          const swatchColor = palette.colors[name]
+                          return m(
+                            "button",
+                            {
+                              type: "button",
+                              title: palette.label + " · " + name,
+                              style: {
+                                width: "" + getSize(4) + "rem",
+                                height: "" + getSize(4) + "rem",
+                                padding: 0,
+                                borderRadius: "50%",
+                                border: "" + getSize(0.25) + "rem solid " + swatchColor.border().toHsl(),
+                                background: swatchColor.toHsl(),
+                                cursor: "pointer",
+                                flexShrink: 0
+                              },
+                              onclick: () => {
+                                if (getPaletteName() !== pName) {
+                                  setPalette(pName)
+                                }
+                                setColor("main", swatchColor)
+                              }
+                            }
+                          )
+                        })
+                      )
+                    ]
+                  )
+                })
               ),
 
             isCollapsedRail
@@ -449,6 +477,22 @@ export default {
                     },
                     "灰阶"
                   ),
+                  ...[
+                    { key: "cozy", label: "护眼" },
+                    { key: "bright", label: "清透" }
+                  ].map(toneItem => m(
+                    Button,
+                    {
+                      size: "mini",
+                      color: newColor.toneMode === toneItem.key ? "main" : "gray",
+                      variant: newColor.toneMode === toneItem.key ? "solid" : "soft",
+                      bordered: newColor.toneMode === toneItem.key,
+                      onclick: () => {
+                        newColor.toneMode = toneItem.key
+                      }
+                    },
+                    toneItem.label
+                  )),
                   ...[
                     { reversed: false, label: "正向" },
                     { reversed: true, label: "反转" }
@@ -536,7 +580,7 @@ export default {
                           gap: "" + getSize(2) + "rem",
                           padding: isCollapsedRail ? 0 : "0 " + getSize(3) + "rem",
                           borderRadius: isCollapsedRail ? "50%" : "" + getSize(8) + "rem",
-                          border: "" + getSize(0.25) + "rem solid " + (active ? main.shadow().toHsl() : "transparent"),
+                          border: "" + getSize(0.25) + "rem solid " + (active ? main.border().toHsl() : "transparent"),
                           background: active ? main.toHsl() : "none",
                           color: active
                             ? main.front().toHsl()

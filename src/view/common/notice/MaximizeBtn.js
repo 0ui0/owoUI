@@ -17,7 +17,7 @@ export default function () {
       return m(
         Button,
         {
-          color: "green",
+          color: "yellow",
           bordered: true,
           round: true,
           diameter: isMini ? 5 : 7,

@@ -19,7 +19,7 @@ export default function () {
       return m(
         Button,
         {
-          color: "gray",
+          color: "red",
           bordered: true,
           round: !activeTab.cancelWords,
           diameter: isMini ? 5 : 7,

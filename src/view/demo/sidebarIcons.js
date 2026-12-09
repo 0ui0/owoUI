@@ -185,6 +185,6 @@ export default function renderSidebarIcon(key, sizeK = 4.5) {
         display: "block"
       }
     },
-    shapes.map(([tag, attrs]) => m(tag, attrs))
+    shapes.map(([tag, attrs]) => m(tag, { ...attrs }))
   )
 }

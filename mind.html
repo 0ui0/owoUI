@@ -461,3 +461,30 @@ owoUI 交接全景（2026/12/09 14:35 · 准备执行 Notice 适配与 main.js �
   </n-graph>
 </n-main>
 
+
+<n-main>
+  <n-time>[时间:2026/12/10 01:46:00]</n-time>
+  <n-mem>[记忆：本轮完成了 owoUI 窗体/Dock 底座基础设施、多色表与对称双灰阶体系、纯 CSS 按钮交互、预览页移动端体验及旧组件归档，全部通过 /usr/local/bin/node --check 校验并在 http://127.0.0.1:9502/ 实机验证！核心大主线备忘：owoUI 基础设施收尾并注入 owo_terminal 后，最终目标是用这套组件库在 owo_terminal/server/apps/gameEditor/ 里重写 www.o-o.space 的 2D RPG 地图编辑器（Canvas 2D 场景图 + Flash 式多层嵌套成组与隔离编辑 + appCall/ AI 工具协同 + 兼容 icat_maps.metaData）。]</n-mem>
+  <n-tasks>[总任务：1.完成 Notice 14 文件适配并接入 main.js 作为主窗口启动器(已执行) 2.实现 Mac Dock 风格 Nav 配套组件（全端 Pointer 波浪 + 锁高向上溢出 + 10 套预置 SVG + 动态草坪 statics/lawn.svg）并同步 pages.yml 白名单(已执行) 3.将 modal.js 演示页与 ColorPicker.js 弹窗切换为真实 Notice.launch 驱动，消除 ext.style 警告并归档零引用旧 Modal/FormItem/InputField 至 _deprecated/view/common_20261209/(已执行) 4.Button.js 改纯 CSS styleSheet 注入 :hover 微浮与 :active，移除 JS pointer 监听(已执行) 5.预览页 Layout.js 新增 Flyme 4 窄屏导航轨（34 枚 currentColor SVG 图标 + 切换键 + 右侧 32px 同心圆角与 1.6rem 防裁切留白）(已执行) 6.colorTable.js 新增「喵宅苑」配色表与同色系柔黑白、全链路颜色对象流转，newColor.js 新增明暗对称 cozy(护眼)/bright(清透) 双灰阶档位，Layout.js 合并为双行 9 列对齐色盘(已执行) 7.将剩余弹出层组件 DropdownMenu/Select/DateTimeInput 迁入 Notice(待执行) 8.将 owoUI 打包注入 owo_terminal 并启动 2D RPG 地图编辑器 gameEditor2.0 重构(待执行)]</n-tasks>
+  <n-ul>
+    <n-li>[本轮已完成模块]
+      <n-focus>[Notice 与弹窗迁移|>14 个 Notice 文件全部适配 owoUI（零 class、Electron 红绿灯限定、WindowHeader 对齐 Card(window) 间距与圆底图标）；modal.js 与 ColorPicker.js 均已由 Notice.launch 驱动；旧 Modal/FormItem/InputField 已归档至 _deprecated/view/common_20261209/<|]
+      <n-focus>[Mac Dock Nav + 动态草坪|>src/view/common/nav/{Nav,NavItem,presetIcons}.js 实现余弦波浪放大、占位槽锁高图标向上溢出（杜绝悬停触发布局重排）、syncNavInset 判重、长按/右键遥控面板；statics/lawn.svg 置于纯半透明（alpha 0.58、无高斯模糊）Dock 底座后方；.github/workflows/pages.yml 已补充 statics 白名单<|]
+      <n-focus>[Button 纯 CSS 悬停与 Layout 窄屏优化|>Button.js 通过 ensureStyleRule 注入 @media (hover: hover) 悬停变色/微浮(-0.15rem) 与 :active 按压态；Layout.js 新增 sidebarIcons.js 34 枚 SVG 图标、收起态点侧栏或按钮展开、展开后点条目不收起、点右侧收起，右侧滚区加 32px 圆角与 1.6rem 四向留白<|]
+      <n-focus>[双色表与对称双灰阶|>colorTable.js 内置 morandi（莫兰迪：暖石白 #f0ece8 / 暖炭黑 #1c1917）与 miao（喵宅苑：#ffdb66 / #53A6FF / #F06258 / #23D4B2 / #675FC0 / 珍珠白 #f5f7fa / 冷墨黑 #1f2329）两套全颜色对象色表；newColor.js 新增 cozy([66..98]/[14..46]) 与 bright([84..99]/[8..25]) 两套明暗对称灰阶；Layout.js 合并为双行 9 列逐列对齐色盘<|]
+    </n-li>
+    <n-li>[下一阶段主线:从组件库走向 2D RPG 地图编辑器]
+      <n-focus>[收尾 owoUI 剩余弹出层|>按需将 DropdownMenu / Select / DateTimeInput 的浮层统一迁至 Notice.launch<|]
+      <n-focus>[2D RPG 地图编辑器（gameEditor2.0）|>把 www.o-o.space 原先基于 DOM 且卡顿的 2D RPG 地图编辑器，用 owoUI + Canvas 2D 场景图重建为 owo_terminal 内置 App（保留 Flash 式多层嵌套成组与隔离编辑、兼容 icat_maps.metaData 格式与服务端协程事件体系，并接入 appCall/ AI 协同与本地 PGlite / 社区双后端）<|]
+    </n-li>
+  </n-ul>
+  <n-graph>
+owoUI 最新全景（2026/12/10 01:46 · 核心底座 + 窗体 + Dock + 双色表全线就绪）：
+├── [核心 core/ ✅] colorTable.js(莫兰迪/喵宅苑双色表) · newColor.js(护眼/清透对称灰阶) · size.js · styleSheet.js(#owo-ui-rules)
+├── [原子与胶水 ✅] 9 原子(Button 纯 CSS 悬停微浮) + Scrollbar + 5 Glue* 胶水层
+├── [窗体与 Dock ✅] Notice(14 文件) + Nav Mac Dock(全端 Pointer + 10 预置图标 + 动态草坪)
+├── [预览页 ✅] Layout.js(Flyme 4 窄屏轨 + 34 SVG 图标 + 双行 9 列色盘) · ColorPicker/Modal 已走 Notice
+├── [归档清理 ✅] 旧 Modal / FormItem / InputField 已移入 _deprecated/view/common_20261209/
+└── [下一站 🚀] 剩余弹出层迁 Notice（可选） → 注入 owo_terminal → 启动 2D RPG 地图编辑器（gameEditor2.0）
+  </n-graph>
+</n-main>

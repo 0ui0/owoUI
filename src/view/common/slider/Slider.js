@@ -164,7 +164,7 @@ export default {
                     height: "" + size.getSize(5) + "rem",
                     borderRadius: "50%",
                     background: activeTone.toHsl(),
-                    border: "" + size.getSize(0.25) + "rem solid " + activeTone.shadow().toHsl(),
+                    border: "" + size.getSize(0.25) + "rem solid " + activeTone.border().toHsl(),
                     boxShadow: disabled
                       ? "none"
                       : "0 0 " + size.getSize(2) + "rem " + activeTone.shadow().alpha(0.3).toHsl(),
@@ -184,7 +184,7 @@ export default {
                   height: "" + size.getSize(5) + "rem",
                   borderRadius: "50%",
                   background: activeTone.toHsl(),
-                  border: "" + size.getSize(0.25) + "rem solid " + activeTone.shadow().toHsl(),
+                  border: "" + size.getSize(0.25) + "rem solid " + activeTone.border().toHsl(),
                   boxShadow: disabled
                     ? "none"
                     : "0 0 " + size.getSize(2) + "rem " + activeTone.shadow().alpha(0.3).toHsl(),

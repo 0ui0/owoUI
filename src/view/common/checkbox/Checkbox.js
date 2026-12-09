@@ -43,7 +43,7 @@ export default initialVnode => {
       const borderColor = error
         ? getColor("red")
         : isCheckedBool
-          ? activeTone.shadow()
+          ? activeTone.border()
           : boxTone.border(true)
 
       return m(

@@ -4,6 +4,24 @@ import Notice from "../notice.js"
 import openControlPanel from "../notice/openControlPanel.js"
 import { getPresetIconUrl } from "./presetIcons.js"
 
+// 生成苹果连续曲率超椭圆（Squircle）SVG 遮罩，power = 3.6 兼顾大圆角顺滑与图标饱满度
+const buildSquircleMask = (power = 3.6, steps = 96) => {
+  const exp = 2 / power
+  const points = []
+  for (let i = 0; i < steps; i += 1) {
+    const angle = (i / steps) * Math.PI * 2
+    const cosA = Math.cos(angle)
+    const sinA = Math.sin(angle)
+    const x = 50 + 50 * Math.sign(cosA) * Math.pow(Math.abs(cosA), exp)
+    const y = 50 + 50 * Math.sign(sinA) * Math.pow(Math.abs(sinA), exp)
+    points.push((i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2))
+  }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="' + points.join(" ") + ' Z" fill="#000"/></svg>'
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+}
+
+const squircleMaskUrl = buildSquircleMask(3.6)
+
 // 单个 Dock 图标项：支持平滑放大、全端 Pointer 交互、长按/右键遥控面板与窗口运行指示条
 export default function () {
   let longPressTimer = null
@@ -204,7 +222,7 @@ export default function () {
                 )
                 : null,
 
-              // 图标主体（贴底绝对定位，放大时纯向上伸出底座上边缘）
+              // 图标主体（贴底绝对定位，外层承接贴合超椭圆的投影，内层使用苹果连续曲率超椭圆遮罩）
               m(
                 "",
                 {
@@ -214,13 +232,11 @@ export default function () {
                     bottom: 0,
                     width: "" + displaySizeRem + "rem",
                     height: "" + displaySizeRem + "rem",
-                    borderRadius: "22.5%",
-                    overflow: "hidden",
                     cursor: "pointer",
                     opacity: isMinimized ? 0.55 : 1,
                     transform: "translate3d(0, -" + liftRem + "rem, 0)",
                     transition: "width 160ms cubic-bezier(0.22, 1, 0.36, 1), height 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease",
-                    boxShadow: "0 " + getSize(0.5) + "rem " + getSize(1.5) + "rem " + getColor("main").shadow().alpha(0.28).toHsl(),
+                    filter: "drop-shadow(0 " + getSize(0.5) + "rem " + getSize(1.5) + "rem " + getColor("main").shadow().alpha(0.28).toHsl() + ")",
                     willChange: "width, height, transform"
                   }
                 },
@@ -238,6 +254,12 @@ export default function () {
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
+                      maskImage: squircleMaskUrl,
+                      WebkitMaskImage: squircleMaskUrl,
+                      maskSize: "100% 100%",
+                      WebkitMaskSize: "100% 100%",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskRepeat: "no-repeat",
                       pointerEvents: "none",
                       userSelect: "none"
                     }
@@ -247,12 +269,15 @@ export default function () {
             ]
           ),
 
-          // 底部运行状态指示条（窗口运行态 / 导航选中态）
+          // 底部运行状态指示条（悬浮在下侧 1.2rem 规范留白带中，保持图标上下严格居中）
           m(
             "",
             {
               style: {
-                marginTop: "" + getSize(1) + "rem",
+                position: "absolute",
+                left: "50%",
+                bottom: "-" + getSize(2) + "rem",
+                transform: "translateX(-50%)",
                 width: isActiveWin || isSelected
                   ? "" + getSize(3) + "rem"
                   : isProgram

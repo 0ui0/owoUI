@@ -657,7 +657,7 @@ export default {
                     height: "" + getSize(6) + "rem",
                     padding: 0,
                     borderRadius: "50%",
-                    border: "" + getSize(0.25) + "rem solid " + getColor(name).shadow().toHsl(),
+                    border: "" + getSize(0.25) + "rem solid " + getColor(name).border().toHsl(),
                     background: getColor(name).toHsl(),
                     cursor: "pointer"
                   },
@@ -793,7 +793,7 @@ export default {
                   width: "" + getSize(5) + "rem",
                   height: "" + getSize(5) + "rem",
                   borderRadius: "50%",
-                  border: "" + getSize(0.25) + "rem solid " + currentColor.shadow().toHsl(),
+                  border: "" + getSize(0.25) + "rem solid " + currentColor.border().toHsl(),
                   background: currentColor.toHsl(),
                   flexShrink: 0
                 }

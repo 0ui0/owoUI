@@ -1,7 +1,9 @@
 import { getSize } from "./core/size.js"
-import getColor from "./core/colorTable.js"
+import newColor from "./core/newColor.js"
+import getColor, { setColor, colorPalettes, paletteNames, getPaletteName, getPaletteBase, setPalette } from "./core/colorTable.js"
 import Notice from "./view/common/notice.js"
 import Nav from "./view/common/nav/Nav.js"
+import MenuBar from "./view/common/menuBar/MenuBar.js"
 import Scrollbar from "./view/common/scrollbar/Scrollbar.js"
 import Layout from "./view/demo/Layout.js"
 import surfacePage from "./view/surface/surface.js"
@@ -150,6 +152,132 @@ const defaultNavItems = [
   { key: "settingsPanel", name: "设置面板", icon: "settings" }
 ]
 
+const openAboutWindow = () => {
+  Notice.launch({
+    sign: "owo_ui_about",
+    tip: "关于 owoUI",
+    icon: "palette",
+    hideBtn: 2,
+    useMinus: false,
+    content: {
+      view() {
+        const palette = colorPalettes[getPaletteName()]
+        return m(
+          "",
+          {
+            style: {
+              padding: "" + getSize(4) + "rem",
+              width: "" + getSize(76) + "rem",
+              maxWidth: "100%",
+              boxSizing: "border-box",
+              display: "flex",
+              flexDirection: "column",
+              gap: "" + getSize(2) + "rem",
+              fontSize: "" + getSize(3.5) + "rem",
+              lineHeight: "" + getSize(5) + "rem"
+            }
+          },
+          [
+            m("", { style: { fontWeight: 600, fontSize: "" + getSize(4) + "rem" } }, "owoUI · 色表纯函数组件库"),
+            m("", { style: { opacity: 0.78 } }, "当前色表：" + (palette ? palette.label : "平静") + " · " + (newColor.isLight ? "浅色" : "暗色") + " · " + (newColor.toneMode === "bright" ? "清透" : "护眼")),
+            m("", { style: { opacity: 0.68 } }, "纯 Mithril 函数式组件、全色表对象流转与 Notice 浮窗桌面体系。")
+          ]
+        )
+      }
+    }
+  })
+}
+
+const MainTitleBar = {
+  view() {
+    const isLightMapped = getColor("black").l > 50
+    const activePalette = getPaletteName()
+
+    return m(
+      MenuBar,
+      {
+        menus: [
+          {
+            key: "theme",
+            label: "主题",
+            getItems: () => [
+              ...paletteNames.map(pName => ({
+                label: colorPalettes[pName].label + "色表" + (activePalette === pName ? " ✓" : ""),
+                icon: "palette",
+                onclick: () => setPalette(pName)
+              })),
+              { divider: true },
+              {
+                label: isLightMapped ? "切换到暗色模式" : "切换到浅色模式",
+                icon: isLightMapped ? "dark_mode" : "light_mode",
+                onclick: () => {
+                  const darkBase = getPaletteBase().colors.black
+                  setColor("black", isLightMapped ? darkBase : darkBase.with({ l: 96 }))
+                }
+              },
+              {
+                label: newColor.toneMode === "cozy" ? "灰阶：切换到清透" : "灰阶：切换到护眼",
+                icon: "contrast",
+                onclick: () => {
+                  newColor.toneMode = newColor.toneMode === "cozy" ? "bright" : "cozy"
+                }
+              },
+              {
+                label: "灰阶色相策略",
+                icon: "tune",
+                children: [
+                  { key: "none", label: "0° 固定色相" },
+                  { key: "flat", label: "+27° 整体偏移" },
+                  { key: "shift", label: "逐级自然偏转" }
+                ].map(item => ({
+                  label: item.label + (newColor.hueMode === item.key ? " ✓" : ""),
+                  onclick: () => {
+                    newColor.hueMode = item.key
+                  }
+                }))
+              }
+            ]
+          },
+          {
+            key: "view",
+            label: "视图",
+            getItems: () => groups.map(groupItem => ({
+              label: groupItem.title,
+              children: groupItem.items.map(section => ({
+                label: section.title,
+                shortcut: section.en,
+                onclick: () => m.route.set("/" + section.key)
+              }))
+            }))
+          },
+          {
+            key: "window",
+            label: "窗口",
+            getItems: () => [
+              {
+                label: "弹窗与 Notice 示例",
+                icon: "open_in_new",
+                onclick: () => m.route.set("/modal")
+              },
+              {
+                label: "颜色选择器",
+                icon: "colorize",
+                onclick: () => m.route.set("/colorPicker")
+              },
+              { divider: true },
+              {
+                label: "关于 owoUI",
+                icon: "info",
+                onclick: () => openAboutWindow()
+              }
+            ]
+          }
+        ]
+      }
+    )
+  }
+}
+
 const ensureMainWindow = () => {
   const mainEntry = Notice.data.dataArr.find(item => item.sign === "owo_ui_main")
   if (!mainEntry) {
@@ -160,6 +288,7 @@ const ensureMainWindow = () => {
       isWindow: true,
       tip: "owoUI · 色表纯函数组件库",
       icon: "palette",
+      titleBar: MainTitleBar,
       hideBtn: 2,
       useMinus: true,
       content: MainWorkspace

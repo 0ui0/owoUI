@@ -114,8 +114,14 @@ const newColor = function (cssValue) {
       return this
     },
 
-    // 前景色：保留同族基准色混色韵味，同时维持柔和可读对比度（不继承透明度）
+    // 前景色：基于 WCAG 相对亮度与饱和度分区判定黑白方向，保留同族基准色混色韵味（不继承透明度）
     front(manualFront = null) {
+      const threshold = this.s > 70
+        ? 0.55
+        : this.s <= 35
+          ? 0.12
+          : 0.165
+      const isLightBg = this.luminance() > threshold
       // 深色候选：保留同族色相混色，亮底给温润深灰而非死黑
       const dark = this.with({
         s: manualFront?.s ?? (this.s === 0 ? 0 : this.s > 50 ? this.s * 0.35 : Math.min(24, Math.max(12, this.s * 1.2))),
@@ -127,9 +133,7 @@ const newColor = function (cssValue) {
         l: manualFront?.l ?? Math.min(90, Math.max(72, this.l + 48))
       })
 
-      const preferred = this.l > 55 ? dark : light
-      const opposite = this.l > 55 ? light : dark
-      let chosen = preferred.contrastTo(this) >= opposite.contrastTo(this) ? preferred : opposite
+      let chosen = isLightBg ? dark : light
 
       // 对比度不足时温和外推，亮色封顶 92%、暗色封底 10%，始终留住基准色混色感
       for (let index = 0; index < 6 && chosen.contrastTo(this) < 3; index += 1) {
@@ -141,19 +145,13 @@ const newColor = function (cssValue) {
       return chosen.solid()
     },
 
-    // 边框色：同色相，浅色向暗压边；暗色常规边微亮勾勒，输入槽边采用深色收边以契合凹槽内影与按钮压边
+    // 边框色：与 front() 同向派生，按柔和比例向底色回收压淡（纯色对象，不继承透明度）
     border(highlight = false) {
-      const isNeutralSurfaceBool = this.s <= 12 || this.l > 80 || this.l < 48
-      if (highlight) {
-        return this.with({
-          s: isNeutralSurfaceBool ? Math.min(this.s, 8) : Math.min(100, this.s + 8),
-          l: this.l > 50 ? Math.max(0, this.l - 28) : Math.max(4, this.l - 22)
-        }).solid()
-      }
-
+      const target = this.front()
+      const ratio = highlight ? 0.42 : 0.26
       return this.with({
-        s: isNeutralSurfaceBool ? Math.min(this.s, 8) : this.s,
-        l: this.l > 50 ? Math.max(0, this.l - 14) : Math.min(100, this.l + 10)
+        s: this.s + (target.s - this.s) * ratio,
+        l: this.l + (target.l - this.l) * ratio
       }).solid()
     },
 
@@ -164,20 +162,24 @@ const newColor = function (cssValue) {
       }).solid()
     },
 
-    // 灰阶派生（浅色高凸浅 66→98，暗色默认反转 46→14，步距均为 8；支持 none / flat / shift 色相策略）：
+    // 灰阶派生（支持 cozy 护眼步距 8 与 bright 清透步距 4 两套对称明暗阶梯；支持 none / flat / shift 色相策略）：
     grayscale(level = 0, isLight = newColor.isLight) {
       const idx = Math.max(0, Math.min(4, Math.round(level)))
       const isReversedBool = isLight ? newColor.lightReverse : newColor.darkReverse
-      const lightTable = isReversedBool
-        ? [98, 90, 82, 74, 66]
+      const isBrightTone = newColor.toneMode === "bright"
+      const lightAsc = isBrightTone
+        ? [84, 88, 92, 96, 99]
         : [66, 74, 82, 90, 98]
-      const darkTable = isReversedBool
-        ? [46, 38, 30, 22, 14]
+      const darkAsc = isBrightTone
+        ? [8, 12, 16, 20, 25]
         : [14, 22, 30, 38, 46]
+      const lightTable = isReversedBool ? [...lightAsc].reverse() : lightAsc
+      const darkTable = isReversedBool ? [...darkAsc].reverse() : darkAsc
       const nextL = isLight ? lightTable[idx] : darkTable[idx]
+      const lightChroma = isBrightTone ? 0.056 : 0.044
       const nextS = isLight
-        ? Math.min(54, (0.044 / Math.max(0.04, 2 * (1 - nextL / 100))) * 100)
-        : Math.min(8, this.s * 0.55)
+        ? Math.min(58, (lightChroma / Math.max(0.04, 2 * (1 - nextL / 100))) * 100)
+        : Math.min(isBrightTone ? 12 : 8, this.s * 0.55)
 
       const resolvedHue = (() => {
         if (newColor.hueMode === "none") return this.hue
@@ -250,6 +252,8 @@ const newColor = function (cssValue) {
 newColor.isLight = false
 // 全局灰阶色相策略：none(0°固定) / flat(+27°整体) / shift(自然光学亮暖暗冷逐级偏转)
 newColor.hueMode = "shift"
+// 灰阶档位：cozy(护眼，步距 8) / bright(清透，步距 4，明暗对称配套)
+newColor.toneMode = "cozy"
 // 浅/暗灰阶方向开关：false(正向：低深高浅) / true(反转：低浅高深)
 newColor.lightReverse = false
 newColor.darkReverse = true

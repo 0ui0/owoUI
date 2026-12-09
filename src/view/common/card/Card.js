@@ -194,7 +194,7 @@ export default {
                             round: true,
                             bordered: true,
                             diameter: 7,
-                            color: "red",
+                            color: "green",
                             onclick: onConfirm,
                             ext: { "aria-label": "确认" }
                           },
@@ -220,7 +220,7 @@ export default {
                             round: true,
                             bordered: true,
                             diameter: 7,
-                            color: "gray",
+                            color: "red",
                             onclick: onClose,
                             ext: { "aria-label": "关闭" }
                           },
@@ -370,7 +370,7 @@ export default {
                           round: true,
                           bordered: true,
                           diameter: 5,
-                          color: "red",
+                          color: "green",
                           onclick: onConfirm,
                           ext: { "aria-label": "确认" }
                         },
@@ -383,7 +383,7 @@ export default {
                           round: true,
                           bordered: true,
                           diameter: 5,
-                          color: "gray",
+                          color: "red",
                           onclick: onClose,
                           ext: { "aria-label": "关闭" }
                         },

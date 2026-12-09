@@ -4,8 +4,8 @@ import Card from "../card/Card.js"
 import Divider from "../divider/Divider.js"
 import Icon from "../icon/Icon.js"
 
-// 渲染纯菜单列表（复用于 window / drilldown 两种浮窗形态，严格遵循 ui.md 规范）
-const renderMenuList = (items, { onSelect, onEnterSub, minWidthK = 0 }) => {
+// 渲染纯菜单列表（复用于 window / drilldown / Notice 菜单栏浮窗，严格遵循设计规范）
+export const renderMenuList = (items, { onSelect, onEnterSub, minWidthK = 0 }) => {
   const hoverTone = getColor("main").grayscale(3)
 
   return m("",

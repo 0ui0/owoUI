@@ -176,7 +176,7 @@ export default function () {
                 background: tabTone.toHsl(),
                 color: tabTone.front().toHsl(),
                 borderRadius: "" + getSize(8) + "rem",
-                border: "" + getSize(0.25) + "rem solid " + (isActive ? tabTone.shadow().toHsl() : "transparent"),
+                border: "" + getSize(0.25) + "rem solid " + (isActive ? tabTone.border().toHsl() : "transparent"),
                 userSelect: "none",
                 touchAction: "none",
                 flex: "0 1 " + getSize(45) + "rem",

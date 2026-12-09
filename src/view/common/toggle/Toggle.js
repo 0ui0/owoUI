@@ -31,7 +31,7 @@ export default {
           height: "" + size.getSize(7) + "rem",
           padding: "" + size.getSize(0.5) + "rem",
           borderRadius: "" + size.getSize(8) + "rem",
-          border: "" + size.getSize(0.25) + "rem solid " + (checked ? activeTone.shadow().toHsl() : offTrack.border(true).toHsl()),
+          border: "" + size.getSize(0.25) + "rem solid " + (checked ? activeTone.border().toHsl() : offTrack.border(true).toHsl()),
           background: checked ? activeTone.toHsl() : offTrack.toHsl(),
           boxShadow: disabled
             ? "none"

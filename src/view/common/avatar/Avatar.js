@@ -72,7 +72,7 @@ export default {
               lineHeight: "" + size.getSize(spec.fontK + 1) + "rem",
               fontWeight: 600,
               userSelect: "none",
-              ...(bordered ? { border: "" + size.getSize(0.25) + "rem solid " + tone.shadow().toHsl() } : {})
+              ...(bordered ? { border: "" + size.getSize(0.25) + "rem solid " + tone.border().toHsl() } : {})
             }
           },
           src
