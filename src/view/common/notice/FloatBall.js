@@ -157,7 +157,7 @@ export default function () {
                 style: {
                   width: "70px",
                   height: "20px",
-                  background: mainColor.shadow().alpha(0.25).toHsl(),
+                  background: mainColor.front().alpha(0.14).toHsl(),
                   borderRadius: "" + getSize(8) + "rem",
                   marginRight: "6px",
                   flexShrink: 0,
@@ -170,9 +170,9 @@ export default function () {
           m(
             Button,
             {
-              color: mainColor.shadow(),
+              color: "main",
               variant: "soft",
-              bordered: false,
+              shadow: false,
               size: "mini",
               style: {
                 height: "" + getSize(5) + "rem",

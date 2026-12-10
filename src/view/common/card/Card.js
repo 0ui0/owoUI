@@ -32,9 +32,8 @@ export default {
     const renderMenuBtn = menuItem => m(Button,
       {
         size: "mini",
-        color,
-        variant: "solid",
-        bordered: true,
+        color: getColor(color).front(),
+        variant: "ghost",
         onclick: menuItem.onclick || null
       },
       menuItem.label
@@ -43,7 +42,7 @@ export default {
     // 1. window 标准浮窗：[[圆角标题栏 Surface] 4px [圆角内容区 Surface]] 嵌在 32px 圆角底座 Surface 内
     if (variant === "window") {
       const headerTone = getColor(color)
-      const pressBorder = headerTone.shadow()
+      const headerFront = headerTone.front()
 
       return m(Surface,
         {
@@ -104,8 +103,8 @@ export default {
                               width: "" + size.getSize(7) + "rem",
                               height: "" + size.getSize(7) + "rem",
                               borderRadius: "" + size.getSize(8) + "rem",
-                              background: pressBorder.alpha(0.18).toHsl(),
-                              color: headerTone.front().toHsl()
+                              background: headerFront.alpha(0.12).toHsl(),
+                              color: headerFront.toHsl()
                             }
                           },
                           m(Icon, { name: icon, size: 4 })
@@ -130,7 +129,8 @@ export default {
                             round: true,
                             bordered: true,
                             diameter: 7,
-                            color: "gray",
+                            color: headerTone.grayscale(0),
+                            variant: "solid",
                             onclick: onPin,
                             ext: { "aria-label": "置顶窗口" }
                           },
@@ -143,7 +143,8 @@ export default {
                             round: true,
                             bordered: true,
                             diameter: 7,
-                            color: "gray",
+                            color: headerTone.grayscale(0),
+                            variant: "solid",
                             onclick: onFold,
                             ext: { "aria-label": "折叠面板" }
                           },
@@ -240,7 +241,7 @@ export default {
                       gap: "" + size.getSize(1) + "rem",
                       padding: "" + size.getSize(1) + "rem",
                       borderRadius: "" + size.getSize(8) + "rem",
-                      background: pressBorder.alpha(0.16).toHsl()
+                      background: headerFront.alpha(0.1).toHsl()
                     }
                   },
                   menus.map(renderMenuBtn)
@@ -320,7 +321,8 @@ export default {
                         round: true,
                         bordered: true,
                         diameter: 5,
-                        color: "gray",
+                        color: getColor(color).grayscale(0),
+                        variant: "solid",
                         onclick: onBack,
                         ext: { "aria-label": "返回上级" }
                       },
@@ -344,7 +346,8 @@ export default {
                         round: true,
                         bordered: true,
                         diameter: 5,
-                        color: "gray",
+                        color: getColor(color).grayscale(0),
+                        variant: "solid",
                         onclick: onPin,
                         ext: { "aria-label": "置顶浮窗" }
                       },

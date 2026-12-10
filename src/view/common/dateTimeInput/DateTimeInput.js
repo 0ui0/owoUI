@@ -314,7 +314,6 @@ export default () => {
                                   size: "small",
                                   color: "gray",
                                   variant: "soft",
-                                  bordered: false,
                                   onclick: () => {
                                     if (onchange) onchange("")
                                     openBool = false

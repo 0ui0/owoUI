@@ -13,7 +13,6 @@ export default {
     } = vnode.attrs
 
     const tone = getColor(color)
-    const isLightBase = getColor("black").l > 50
 
     if (onlyDot) {
       return m("span",
@@ -30,10 +29,14 @@ export default {
       )
     }
 
-    const bgColor = variant === "soft" ? tone.alpha(0.18) : tone
-    const fgColor = variant === "soft"
-      ? (isLightBase ? tone.with({ l: Math.min(34, tone.l) }) : tone.with({ l: Math.max(76, tone.l) }))
-      : tone.front()
+    const softTone = tone.with({
+      s: tone.s > 40 ? tone.s * 0.8 : tone.s,
+      l: tone.l > 85
+        ? tone.l - 6
+        : Math.min(86, tone.l + (100 - tone.l) * 0.32)
+    })
+    const bgColor = variant === "soft" ? softTone : tone
+    const fgColor = bgColor.front()
 
     return m("span",
       {

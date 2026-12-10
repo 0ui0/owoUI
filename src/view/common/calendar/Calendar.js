@@ -228,7 +228,6 @@ export default initialVnode => {
                   size: "mini",
                   color: "main",
                   variant: "soft",
-                  bordered: false,
                   onclick: () => {
                     const parsedTodayObj = parseDateFn(todayStr)
                     if (parsedTodayObj) {

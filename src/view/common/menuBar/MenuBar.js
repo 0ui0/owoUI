@@ -65,8 +65,9 @@ const createPopupMenuContent = menu => ({
                     {
                       round: true,
                       bordered: true,
-                      diameter: 6,
-                      color: "gray",
+                      diameter: 7,
+                      color: getColor("main").grayscale(0),
+                      variant: "solid",
                       onclick: () => {
                         vnode.state.stack = stack.slice(0, -1)
                       },
@@ -78,7 +79,7 @@ const createPopupMenuContent = menu => ({
                       Icon,
                       {
                         name: "chevron_left",
-                        size: 3.5
+                        size: 4
                       }
                     )
                   ),
@@ -180,9 +181,8 @@ export default {
           Button,
           {
             size: "mini",
-            color,
-            variant: "solid",
-            bordered: true,
+            color: mainTone.front(),
+            variant: "ghost",
             style: {
               flexShrink: 0,
               "-webkit-app-region": "no-drag"

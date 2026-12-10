@@ -1,3 +1,4 @@
+import getColor from "../../../core/colorTable.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 
@@ -15,7 +16,8 @@ export default function () {
       return m(
         Button,
         {
-          color: win.isPinned ? "yellow" : "gray",
+          color: win.isPinned ? "yellow" : getColor("main").grayscale(0),
+          variant: "solid",
           bordered: true,
           round: true,
           diameter: isMini ? 5 : 7,

@@ -1,3 +1,4 @@
+import getColor from "../../../core/colorTable.js"
 import Button from "../button/Button.js"
 import Icon from "../icon/Icon.js"
 import materialize from "./materialize.js"
@@ -24,7 +25,8 @@ export default function () {
       return m(
         Button,
         {
-          color: "gray",
+          color: getColor("main").grayscale(0),
+          variant: "solid",
           bordered: true,
           round: true,
           diameter: isMini ? 5 : 7,

@@ -227,7 +227,6 @@ export default {
                           {
                             color: "gray",
                             variant: "soft",
-                            bordered: false,
                             onclick: onReset
                           },
                           "恢复默认"
@@ -248,7 +247,6 @@ export default {
                             {
                               color: "gray",
                               variant: "soft",
-                              bordered: false,
                               onclick: onCancel
                             },
                             "取消"

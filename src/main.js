@@ -1,6 +1,6 @@
 import { getSize } from "./core/size.js"
 import newColor from "./core/newColor.js"
-import getColor, { setColor, colorPalettes, paletteNames, getPaletteName, getPaletteBase, setPalette } from "./core/colorTable.js"
+import getColor, { colorPalettes, paletteNames, getPaletteName, setPalette } from "./core/colorTable.js"
 import Notice from "./view/common/notice.js"
 import Nav from "./view/common/nav/Nav.js"
 import MenuBar from "./view/common/menuBar/MenuBar.js"
@@ -260,7 +260,7 @@ const openAboutWindow = () => {
 
 const MainTitleBar = {
   view() {
-    const isLightMapped = getColor("black").l > 50
+    const isLightMapped = newColor.isLight
     const activePalette = getPaletteName()
 
     return m(
@@ -281,15 +281,14 @@ const MainTitleBar = {
                 label: isLightMapped ? "切换到暗色模式" : "切换到浅色模式",
                 icon: isLightMapped ? "dark_mode" : "light_mode",
                 onclick: () => {
-                  const darkBase = getPaletteBase().colors.black
-                  setColor("black", isLightMapped ? darkBase : darkBase.with({ l: 96 }))
+                  newColor.setConfig({ isLight: !isLightMapped })
                 }
               },
               {
                 label: newColor.toneMode === "cozy" ? "灰阶：切换到清透" : "灰阶：切换到护眼",
                 icon: "contrast",
                 onclick: () => {
-                  newColor.toneMode = newColor.toneMode === "cozy" ? "bright" : "cozy"
+                  newColor.setConfig({ toneMode: newColor.toneMode === "cozy" ? "bright" : "cozy" })
                 }
               },
               {
@@ -302,7 +301,7 @@ const MainTitleBar = {
                 ].map(item => ({
                   label: item.label + (newColor.hueMode === item.key ? " ✓" : ""),
                   onclick: () => {
-                    newColor.hueMode = item.key
+                    newColor.setConfig({ hueMode: item.key })
                   }
                 }))
               }

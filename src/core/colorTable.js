@@ -15,6 +15,7 @@ export const colorPalettes = {
       blue: newColor("#5a6f8c"),
       purple: newColor("#6c607a"),
       gray: newColor("#7a7a7a"),
+      lightGray: newColor("#e5e1dd"),
       white: newColor("#f0ece8"),
       black: newColor("#1c1917")
     }
@@ -32,6 +33,7 @@ export const colorPalettes = {
       blue: newColor("#53A6FF"),
       purple: newColor("#675FC0"),
       gray: newColor("#8c8c8c"),
+      lightGray: newColor("#eeeeee"),
       white: newColor("#f5f7fa"),
       black: newColor("#1f2329")
     }
@@ -57,9 +59,9 @@ Object.entries(colorPalettes[currentPaletteName].colors).forEach(([name, colorOb
 // 色名清单，给需要遍历的地方用
 export const colorNames = Object.keys(colorTable)
 
-// 同步初始明暗与灰阶档位
-newColor.isLight = colorTable.black.l > 50
-newColor.toneMode = colorPalettes[currentPaletteName].toneMode
+// 同步初始灰阶档位与主题色引用（明暗默认由 newColor.isLight 管理）
+newColor.mainColor = colorTable.main
+newColor.setConfig({ toneMode: colorPalettes[currentPaletteName].toneMode })
 
 export const getPaletteName = () => currentPaletteName
 
@@ -68,30 +70,25 @@ export const getPaletteBase = (name = currentPaletteName) => colorPalettes[name]
 // 换主题或定制：支持直接传入颜色对象或 CSS 字符串
 export const setColor = (name, value) => {
   colorTable[name] = resolveColorObj(value)
-  if (name === "black") {
-    newColor.isLight = colorTable.black.l > 50
+  if (name === "main") {
+    newColor.mainColor = colorTable.main
   }
   return colorTable[name]
 }
 
-// 整套切换配色表（默认保留当前明暗模式，并同步配套灰阶档位）
+// 整套切换配色表（保留当前明暗模式，并同步配套灰阶档位）
 export const setPalette = (paletteName, options = {}) => {
   const target = colorPalettes[paletteName]
   if (!target) {
     throw new Error("setPalette: 未定义的配色表 " + paletteName)
   }
-  const keepLight = options.preserveMode !== false && newColor.isLight
   currentPaletteName = paletteName
   Object.entries(target.colors).forEach(([name, colorObj]) => {
-    if (name === "black" && keepLight) {
-      colorTable[name] = colorObj.with({ l: 96 })
-    } else {
-      colorTable[name] = colorObj
-    }
+    colorTable[name] = colorObj
   })
-  newColor.isLight = colorTable.black.l > 50
+  newColor.mainColor = colorTable.main
   if (options.syncTone !== false && target.toneMode) {
-    newColor.toneMode = target.toneMode
+    newColor.setConfig({ toneMode: target.toneMode })
   }
   return colorTable
 }

@@ -121,7 +121,7 @@ const newColor = function (cssValue) {
         : this.s <= 35
           ? 0.12
           : 0.165
-      const isLightBg = this.luminance() > threshold
+      const isLightBg = this.l >= 74 || this.luminance() > threshold
       // 深色候选：保留同族色相混色，亮底给温润深灰而非死黑
       const dark = this.with({
         s: manualFront?.s ?? (this.s === 0 ? 0 : this.s > 50 ? this.s * 0.35 : Math.min(24, Math.max(12, this.s * 1.2))),
@@ -145,14 +145,17 @@ const newColor = function (cssValue) {
       return chosen.solid()
     },
 
-    // 边框色：与 front() 同向派生，按柔和比例向底色回收压淡（纯色对象，不继承透明度）
+    // 边框色：模拟主题前景色以 0.8 透明度叠在自身背景上的纯色效果（highlight 为 0.9），纯色输出不透明
     border(highlight = false) {
-      const target = this.front()
-      const ratio = highlight ? 0.42 : 0.26
-      return this.with({
-        s: this.s + (target.s - this.s) * ratio,
-        l: this.l + (target.l - this.l) * ratio
-      }).solid()
+      const base = newColor.mainColor || this
+      const target = base.front()
+      const ratio = highlight ? 0.9 : 0.8
+      const baseChannels = this.channels()
+      const targetChannels = target.channels()
+      const mixed = targetChannels.map((channel, index) => (
+        Math.round((channel * ratio + baseChannels[index] * (1 - ratio)) * 255)
+      ))
+      return this.newColor("rgb(" + mixed.join(", ") + ")").solid()
     },
 
     // 阴影色：同色相压暗，浅色温润 l*0.4，暗色压深至近黑确保暗底板下阴影可见
@@ -248,8 +251,10 @@ const newColor = function (cssValue) {
   return color.parse(cssValue)
 }
 
-// 全局明暗标记（由 colorTable 切换 black 时自动同步，保持 newColor 零外部依赖）
-newColor.isLight = false
+// 当前主题色引用（由 colorTable 同步，供 border() 派生主题色描边，避免循环依赖）
+newColor.mainColor = null
+// 全局明暗标记（默认浅色模式，保持 newColor 零外部依赖）
+newColor.isLight = true
 // 全局灰阶色相策略：none(0°固定) / flat(+27°整体) / shift(自然光学亮暖暗冷逐级偏转)
 newColor.hueMode = "shift"
 // 灰阶档位：cozy(护眼，步距 8) / bright(清透，步距 4，明暗对称配套)
@@ -257,5 +262,44 @@ newColor.toneMode = "cozy"
 // 浅/暗灰阶方向开关：false(正向：低深高浅) / true(反转：低浅高深)
 newColor.lightReverse = false
 newColor.darkReverse = true
+
+const validHueModes = ["none", "flat", "shift"]
+const validToneModes = ["cozy", "bright"]
+
+newColor.getConfig = () => ({
+  isLight: newColor.isLight,
+  hueMode: newColor.hueMode,
+  toneMode: newColor.toneMode,
+  lightReverse: newColor.lightReverse,
+  darkReverse: newColor.darkReverse
+})
+
+newColor.setConfig = (options = {}) => {
+  if (!options || typeof options !== "object") {
+    return newColor.getConfig()
+  }
+  if (options.isLight !== undefined) {
+    newColor.isLight = Boolean(options.isLight)
+  }
+  if (options.hueMode !== undefined) {
+    if (!validHueModes.includes(options.hueMode)) {
+      throw new Error("newColor.setConfig: 无效的 hueMode " + options.hueMode)
+    }
+    newColor.hueMode = options.hueMode
+  }
+  if (options.toneMode !== undefined) {
+    if (!validToneModes.includes(options.toneMode)) {
+      throw new Error("newColor.setConfig: 无效的 toneMode " + options.toneMode)
+    }
+    newColor.toneMode = options.toneMode
+  }
+  if (options.lightReverse !== undefined) {
+    newColor.lightReverse = Boolean(options.lightReverse)
+  }
+  if (options.darkReverse !== undefined) {
+    newColor.darkReverse = Boolean(options.darkReverse)
+  }
+  return newColor.getConfig()
+}
 
 export default newColor

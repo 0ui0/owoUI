@@ -157,6 +157,7 @@ export default function () {
         /electron/i.test(navigator.userAgent) &&
         /macintosh|mac os x/i.test(navigator.userAgent)
       const mainColor = getColor("main")
+      const mainFront = mainColor.front()
       const resolvedIconUrl = attrs.config.resolveIconUrl(activeTab.appType, activeTab.icon)
 
       return m(
@@ -194,9 +195,9 @@ export default function () {
                   height: isMini ? "" + getSize(9) + "rem" : "" + getSize(13) + "rem",
                   width: isMini ? "88px" : "108px",
                   background: "linear-gradient(to right, " +
-                    mainColor.shadow().alpha(0.28).toHsl() + " 0%, " +
-                    mainColor.shadow().alpha(0.2).toHsl() + " 50%, " +
-                    mainColor.shadow().alpha(0).toHsl() + " 100%)",
+                    mainFront.alpha(0.16).toHsl() + " 0%, " +
+                    mainFront.alpha(0.1).toHsl() + " 50%, " +
+                    mainFront.alpha(0).toHsl() + " 100%)",
                   borderRadius: win.isMaximized ? "0" : "" + getSize(8) + "rem",
                   backdropFilter: "blur(" + getSize(3) + "rem)",
                   "-webkit-backdrop-filter": "blur(" + getSize(3) + "rem)",
@@ -261,7 +262,7 @@ export default function () {
                           width: isMini ? "" + getSize(5) + "rem" : "" + getSize(7) + "rem",
                           height: isMini ? "" + getSize(5) + "rem" : "" + getSize(7) + "rem",
                           borderRadius: "" + getSize(8) + "rem",
-                          background: mainColor.shadow().alpha(0.18).toHsl(),
+                          background: mainFront.alpha(0.12).toHsl(),
                           flexShrink: 0,
                           overflow: "hidden",
                           pointerEvents: "none"
@@ -295,7 +296,7 @@ export default function () {
                             width: isMini ? "" + getSize(5) + "rem" : "" + getSize(7) + "rem",
                             height: isMini ? "" + getSize(5) + "rem" : "" + getSize(7) + "rem",
                             borderRadius: "" + getSize(8) + "rem",
-                            background: mainColor.shadow().alpha(0.18).toHsl(),
+                            background: mainFront.alpha(0.12).toHsl(),
                             color: mainColor.front().toHsl(),
                             flexShrink: 0,
                             pointerEvents: "none"
@@ -443,7 +444,7 @@ export default function () {
                   padding: "" + getSize(1) + "rem",
                   borderRadius: "" + getSize(8) + "rem",
                   boxSizing: "border-box",
-                  background: mainColor.shadow().alpha(0.16).toHsl()
+                  background: mainFront.alpha(0.1).toHsl()
                 }
               },
               [

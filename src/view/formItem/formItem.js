@@ -155,7 +155,6 @@ export default () => {
                               {
                                 color: "gray",
                                 variant: "soft",
-                                bordered: false,
                                 onclick: () => {
                                   checkTipStr = workspaceName.trim().length >= 2 ? "可用" : "太短"
                                 }

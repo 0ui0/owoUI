@@ -1,9 +1,8 @@
 import { getSize } from "../../core/size.js"
 import newColor from "../../core/newColor.js"
-import getColor, { setColor, colorPalettes, paletteNames, getPaletteName, getPaletteBase, setPalette } from "../../core/colorTable.js"
+import getColor, { setColor, colorPalettes, paletteNames, getPaletteName, setPalette } from "../../core/colorTable.js"
 import Button from "../common/button/Button.js"
 import Surface from "../common/surface/Surface.js"
-import Avatar from "../common/avatar/Avatar.js"
 import Divider from "../common/divider/Divider.js"
 import Icon from "../common/icon/Icon.js"
 import renderSidebarIcon from "./sidebarIcons.js"
@@ -15,8 +14,6 @@ const railWidth = 15
 const expandedWidth = 68
 const panelGap = 4
 
-// 默认启用亮色主题（将 black 同色相调亮至 96，全程传递颜色对象）
-setColor("black", getColor("black").with({ l: 96 }))
 
 export default {
   oninit(vnode) {
@@ -74,10 +71,9 @@ export default {
       onSelect,
       content
     } = vnode.attrs
-    const base = getColor("black")
-    const isLightMapped = base.l > 50
+    const isLightMapped = newColor.isLight
     const main = getColor("main")
-    const asideTone = getColor("main").grayscale(3)
+    const asideTone = main.grayscale(3)
     const { isNarrow, collapsed } = vnode.state
     const isCollapsedRail = collapsed
     const sidebarWidth = isCollapsedRail ? railWidth : expandedWidth
@@ -131,52 +127,31 @@ export default {
             }
           },
           [
-            // 顶部品牌区、收起/展开切换键与明暗置换按钮
+            // 顶部菜单收起/展开键、品牌标题与明暗置换按钮
             isCollapsedRail
               ? m(
-                "",
+                Button,
                 {
-                  style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "" + getSize(2) + "rem"
+                  round: true,
+                  diameter: 7,
+                  color: main.grayscale(0),
+                  variant: "solid",
+                  onclick: event => {
+                    event.stopPropagation()
+                    vnode.state.collapsed = false
+                  },
+                  ext: {
+                    title: "展开侧边栏",
+                    "aria-label": "展开侧边栏"
                   }
                 },
-                [
-                  m(
-                    Avatar,
-                    {
-                      size: "small",
-                      name: "UI",
-                      color: "main"
-                    }
-                  ),
-                  m(
-                    Button,
-                    {
-                      round: true,
-                      diameter: 7,
-                      color: "gray",
-                      variant: "soft",
-                      onclick: event => {
-                        event.stopPropagation()
-                        vnode.state.collapsed = false
-                      },
-                      ext: {
-                        title: "展开侧边栏",
-                        "aria-label": "展开侧边栏"
-                      }
-                    },
-                    m(
-                      Icon,
-                      {
-                        name: "chevron_right",
-                        size: 4.5
-                      }
-                    )
-                  )
-                ]
+                m(
+                  Icon,
+                  {
+                    name: "menu",
+                    size: 4
+                  }
+                )
               )
               : m(
                 "",
@@ -201,12 +176,28 @@ export default {
                     },
                     [
                       m(
-                        Avatar,
+                        Button,
                         {
-                          size: "small",
-                          name: "UI",
-                          color: "main"
-                        }
+                          round: true,
+                          diameter: 7,
+                          color: main.grayscale(0),
+                          variant: "solid",
+                          onclick: event => {
+                            event.stopPropagation()
+                            vnode.state.collapsed = true
+                          },
+                          ext: {
+                            title: "收起侧边栏",
+                            "aria-label": "收起侧边栏"
+                          }
+                        },
+                        m(
+                          Icon,
+                          {
+                            name: "menu_open",
+                            size: 4
+                          }
+                        )
                       ),
                       m(
                         "",
@@ -246,58 +237,19 @@ export default {
                   ),
 
                   m(
-                    "",
+                    Button,
                     {
+                      size: "small",
+                      color: "main",
+                      bordered: true,
                       style: {
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "" + getSize(1.5) + "rem",
                         flexShrink: 0
+                      },
+                      onclick: () => {
+                        newColor.setConfig({ isLight: !isLightMapped })
                       }
                     },
-                    [
-                      m(
-                        Button,
-                        {
-                          size: "small",
-                          color: "main",
-                          bordered: true,
-                          onclick: () => {
-                            const darkBaseColor = getPaletteBase().colors.black
-                            if (isLightMapped) {
-                              setColor("black", darkBaseColor)
-                            } else {
-                              setColor("black", darkBaseColor.with({ l: 96 }))
-                            }
-                          }
-                        },
-                        isLightMapped ? "暗色" : "浅色"
-                      ),
-                      m(
-                        Button,
-                        {
-                          round: true,
-                          diameter: 7,
-                          color: "gray",
-                          variant: "soft",
-                          onclick: event => {
-                            event.stopPropagation()
-                            vnode.state.collapsed = true
-                          },
-                          ext: {
-                            title: "收起侧边栏",
-                            "aria-label": "收起侧边栏"
-                          }
-                        },
-                        m(
-                          Icon,
-                          {
-                            name: "chevron_left",
-                            size: 4.5
-                          }
-                        )
-                      )
-                    ]
+                    isLightMapped ? "暗色" : "浅色"
                   )
                 ]
               ),
@@ -436,11 +388,11 @@ export default {
                     Button,
                     {
                       size: "mini",
-                      color: newColor.hueMode === modeItem.key ? "main" : "gray",
-                      variant: newColor.hueMode === modeItem.key ? "solid" : "soft",
+                      color: newColor.hueMode === modeItem.key ? "main" : main.grayscale(3),
+                      variant: "solid",
                       bordered: newColor.hueMode === modeItem.key,
                       onclick: () => {
-                        newColor.hueMode = modeItem.key
+                        newColor.setConfig({ hueMode: modeItem.key })
                       }
                     },
                     modeItem.label
@@ -484,11 +436,11 @@ export default {
                     Button,
                     {
                       size: "mini",
-                      color: newColor.toneMode === toneItem.key ? "main" : "gray",
-                      variant: newColor.toneMode === toneItem.key ? "solid" : "soft",
+                      color: newColor.toneMode === toneItem.key ? "main" : main.grayscale(3),
+                      variant: "solid",
                       bordered: newColor.toneMode === toneItem.key,
                       onclick: () => {
-                        newColor.toneMode = toneItem.key
+                        newColor.setConfig({ toneMode: toneItem.key })
                       }
                     },
                     toneItem.label
@@ -500,15 +452,14 @@ export default {
                     Button,
                     {
                       size: "mini",
-                      color: (isLightMapped ? newColor.lightReverse : newColor.darkReverse) === optItem.reversed ? "main" : "gray",
-                      variant: (isLightMapped ? newColor.lightReverse : newColor.darkReverse) === optItem.reversed ? "solid" : "soft",
+                      color: (isLightMapped ? newColor.lightReverse : newColor.darkReverse) === optItem.reversed ? "main" : main.grayscale(3),
+                      variant: "solid",
                       bordered: (isLightMapped ? newColor.lightReverse : newColor.darkReverse) === optItem.reversed,
                       onclick: () => {
-                        if (isLightMapped) {
-                          newColor.lightReverse = optItem.reversed
-                        } else {
-                          newColor.darkReverse = optItem.reversed
-                        }
+                        newColor.setConfig(isLightMapped
+                          ? { lightReverse: optItem.reversed }
+                          : { darkReverse: optItem.reversed }
+                        )
                       }
                     },
                     optItem.label
