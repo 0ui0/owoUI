@@ -145,11 +145,11 @@ const newColor = function (cssValue) {
       return chosen.solid()
     },
 
-    // 边框色：模拟主题前景色以 0.8 透明度叠在自身背景上的纯色效果（highlight 为 0.9），纯色输出不透明
+    // 边框色：模拟主题前景色以 0.5 透明度叠在自身背景上的纯色效果（highlight 为 0.65），纯色输出不透明
     border(highlight = false) {
       const base = newColor.mainColor || this
       const target = base.front()
-      const ratio = highlight ? 0.9 : 0.8
+      const ratio = highlight ? 0.65 : 0.5
       const baseChannels = this.channels()
       const targetChannels = target.channels()
       const mixed = targetChannels.map((channel, index) => (
